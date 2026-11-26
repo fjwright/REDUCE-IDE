@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-10-31 16:50:03 franc>
+;; Time-stamp: <2026-11-26 17:59:46 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -258,7 +258,7 @@ mode such as keybindings, or load extensions."
 (make-obsolete-variable 'reduce-run-load-hook
                         "use `with-eval-after-load' instead." "28.1")
 
-(defcustom reduce-run-mode-hook nil
+(defcustom reduce-run-mode-hook '(abbrev-mode)
   "Hook for customising REDUCE Run mode."
   :type 'hook
   :link '(custom-manual "(reduce-ide)Hooks")
@@ -392,6 +392,7 @@ also affects this mode.  Entry to this mode runs the hooks on
 ‘comint-mode-hook’ and ‘reduce-run-mode-hook’ (in that order)."
   :group 'reduce-run
   :syntax-table reduce-mode-syntax-table
+  :abbrev-table reduce-mode-abbrev-table
   ;; Optionally set up font-lock-mode:
   (and reduce-font-lock-mode-on
        (require 'reduce-font-lock "reduce-font-lock" t)
@@ -411,7 +412,9 @@ also affects this mode.  Entry to this mode runs the hooks on
   ;; Try to ensure graceful shutdown. In particular, PSL REDUCE on
   ;; Windows seems to object to being killed!
   (add-hook 'kill-buffer-hook #'reduce-run--kill-buffer-tidy-up)
-  (add-hook 'kill-emacs-hook #'reduce-run--kill-emacs-tidy-up))
+  (add-hook 'kill-emacs-hook #'reduce-run--kill-emacs-tidy-up)
+  (add-hook 'completion-at-point-functions
+            #'reduce-completion-at-point nil 'local))
 
 (defun reduce-run--input-filter (str)
   "True if STR does not match variable ‘reduce-input-filter’."

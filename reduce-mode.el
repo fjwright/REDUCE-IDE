@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-10-31 16:29:12 franc>
+;; Time-stamp: <2026-11-26 15:20:02 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -131,7 +131,7 @@ such as keybindings, or load extensions.  By default it loads
 (make-obsolete-variable 'reduce-mode-load-hook
                         "use `with-eval-after-load' instead." "28.1")
 
-(defcustom reduce-mode-hook '(reduce-word-mode)
+(defcustom reduce-mode-hook '(abbrev-mode reduce-word-mode)
   "List of functions to be called when REDUCE mode is entered.
 It can be used to customize buffer-local features of REDUCE mode.  By
 default it turns on ‘reduce-word-mode’, defined in ‘reduce-extra’."
