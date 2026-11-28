@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-11-26 15:20:02 franc>
+;; Time-stamp: <2026-11-28 15:30:48 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -346,6 +346,20 @@ Run mode when used; if it is nil then do nothing."
 ;;;; Keyboard and menu maps
 ;;;; **********************
 
+;; Functions defined in "reduce-run.el".
+;; Should make `'reduce-mode--run-menu-item-autoload' etc. redundant!
+(eval-when-compile
+  (mapc (lambda (x)
+          (autoload x "reduce-run")
+          (eval `(declare-function ,x "reduce-run" ()))) ; macro!
+        '(switch-to-reduce
+          reduce-eval-region
+          reduce-eval-proc
+          reduce-compile-file
+          reduce-input-file
+          reduce-eval-line
+          reduce-eval-last-statement)))
+
 ;; The key sequences C-c followed by a control character or digit are
 ;; reserved for major modes, but do not bind C-c C-g (cancel) or C-c
 ;; C-h (help).
@@ -378,7 +392,19 @@ Run mode when used; if it is nil then do nothing."
   "C-c b" #'reduce-insert-block
   "C-c <" #'reduce-insert-group
   "C-M-l" #'reduce-reposition-window
-  "M-R" #'run-reduce)
+  ;; These commands augment REDUCE mode, so you can process REDUCE
+  ;; code in file editing buffers:
+  "C-x C-e" #'reduce-eval-last-statement ; Emacs convention
+  "C-c C-M-e" #'reduce-eval-line
+  "C-M-x" #'reduce-eval-proc            ; Emacs convention
+  "C-c C-r" #'reduce-eval-region
+  "C-c C-M-b" #'reduce-run-buffer
+  "C-c C-z" #'switch-to-reduce
+  ;; Commands also available in REDUCE Run mode:
+  "M-R" #'run-reduce
+  "C-c C-M-f" #'reduce-run-file
+  "C-c C-f" #'reduce-input-file
+  "C-c C-M-c" #'reduce-compile-file)
 
 (defconst reduce--common-run-menu-items
   '(["Run File…" reduce-run-file
@@ -386,8 +412,6 @@ Run mode when used; if it is nil then do nothing."
     "--"
     ["Input File…" reduce-input-file
      :help "Input selected REDUCE source file into selected REDUCE process"]
-    ["Load Package…" reduce-load-package
-     :help "Load selected REDUCE package into selected REDUCE process"]
     ["Compile File…" reduce-compile-file
      :help "Compile selected REDUCE source file to selected FASL file"]
     "--")
@@ -415,29 +439,14 @@ Run mode when used; if it is nil then do nothing."
      :help "Customize REDUCE Run mode"])
   "REDUCE mode Run-REDUCE menu.")
 
-;; REDUCE-run menu autoload version
+;; REDUCE-run menu
 ;; Must be defined before reduce-mode-menu so as to be displayed after!
 (when (eq reduce-run-autoload 'menu)
-  ;; Lint complains about unbound symbol ‘menu-item’ below!
-  (defun reduce-mode--run-menu-item-autoload (menu-item)
-    "Load Run mode and then run MENU-ITEM."
-    (and (require 'reduce-run) (call-interactively menu-item)))
   (easy-menu-define                     ; (symbol maps doc menu)
     nil
     reduce-mode-map
-    "REDUCE mode Run Menu autoload version -- \
-updated when REDUCE Run is loaded."
-    (cons (car reduce-mode--run-menu-source)
-          (mapcar
-           (lambda (v)              ; make menu item autoload run mode
-             (if (and (vectorp v) (symbolp (aref v 1))
-                      (not (functionp (aref v 1)))) ; not already defined
-                 (let ((vv (copy-sequence v)))
-                   (aset vv 1 `(reduce-mode--run-menu-item-autoload
-                                #',(aref vv 1)))
-                   vv)
-               v))
-           (cdr reduce-mode--run-menu-source)))))
+    "REDUCE mode Run Menu"
+    reduce-mode--run-menu-source))
 
 (easy-menu-define                       ; (symbol maps doc menu)
   nil

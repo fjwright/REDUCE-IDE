@@ -52,7 +52,7 @@ Optional:
 
 * Revise `reduce-etags-regexps` default value to avoid spurious tags.
 * Bind `<return>` as well as `RET` in `reduce-run-mode-map`, and bind `C-<return>` and `C-RET` to plain `newline` to produce multi-line input without sending intermediate lines to REDUCE.
-* Define new faces `reduce-error`, `reduce-warning` and `reduce-trace` to highlight errors, warnings and tracing in REDUCE Run mode.  Correct highlighting of tracing in CSL REDUCE and add support for tracing in PSL REDUCE.  This probably needs further revision.
+* Define new faces `reduce-error`, `reduce-warning` and `reduce-trace` to highlight errors, warnings and tracing in REDUCE Run mode.  Correct highlighting of tracing in CSL REDUCE and add highlight tracing in PSL REDUCE.  This probably needs further revision.
 * Declare `reduce-mode-load-hook` and `reduce-run-load-hook` obsolete; use `with-eval-after-load` instead.
 * Revise new faces so that `reduce-warning` and `reduce-trace` inherit from `warning` and `success` respectively.
 * New file `reduce-dired.el`; load it to provide commands in a Dired buffer to run the current file as a REDUCE program.  This is best automated by including `(with-eval-after-load 'dired (require 'reduce-dired))` in your .emacs file.
@@ -63,6 +63,7 @@ Optional:
 * Rationalise completion and abbrev support in both Edit and Run modes:
   * Move non-completions into a new shared abbrevs table and enable abbrev-mode by default; to turn it off, customize `reduce-mode-hook` and/or `reduce-run-mode-hook` to remove `abbrev-mode`.
   * **Incompatible change:** Replace `reduce-completion-alist` with `reduce-completion-list`, since completions are now just strings.
+* Fix REDUCE Run mode commands and menu available in REDUCE mode to load `reduce-run.el`.
 
 <!-- Local Variables: -->
 <!-- fill-column: 1000 -->

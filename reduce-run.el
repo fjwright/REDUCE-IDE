@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-11-26 17:59:46 franc>
+;; Time-stamp: <2026-11-28 15:30:54 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -282,58 +282,30 @@ mode such as keybindings, or load extensions."
   "S-RET" #'comint-send-input
   "C-<return>" #'newline
   "C-RET" #'newline
+  "C-c C-M-l" #'reduce-load-package
+  ;; Commands also available in REDUCE mode:
+  "M-R" #'run-reduce
+  "C-c C-M-f" #'reduce-run-file
+  "C-c C-f" #'reduce-input-file
+  "C-c C-M-c" #'reduce-compile-file
   :menu
   `("REDUCE"
     ["(Re)Run REDUCE" rerun-reduce
      :help "Stop REDUCE if running in this buffer, then (re)start it"]
+    ["Load Package…" reduce-load-package
+     :help "Load selected REDUCE package into selected REDUCE process"]
     ,@reduce--common-run-menu-items     ; defined in reduce-mode.el
     ["Customize…" (customize-group 'reduce-run)
      :help "Customize REDUCE Run mode"]
     ["Show Version" reduce-ide-version
      :help "Show the REDUCE IDE version"]))
 
-(defun reduce-run--add-common-keys-to-map (map)
-  "Add common key bindings to keymap MAP.
-Bindings are common to REDUCE mode and REDUCE Run mode."
-  (define-keymap
-    :keymap map
-    "C-x C-e" #'reduce-eval-last-statement ; Emacs convention
-    "C-c C-M-e" #'reduce-eval-line
-    "C-c C-f" #'reduce-input-file
-    "C-c C-M-l" #'reduce-load-package
-    "C-c C-M-c" #'reduce-compile-file
-    "C-c C-M-f" #'reduce-run-file))     ; since C-M-i used by flyspell
-
-(reduce-run--add-common-keys-to-map reduce-run-mode-map)
-
-;; These commands augment REDUCE mode, so you can process REDUCE
-;; code in file editing buffers.
-(define-keymap
-  :keymap reduce-mode-map
-  "C-M-x"  #'reduce-eval-proc           ; Emacs convention
-  "C-c C-r" #'reduce-eval-region
-  "C-c C-M-b" #'reduce-run-buffer
-  "C-c C-z" #'switch-to-reduce
-  "M-R" #'run-reduce)
-
-(reduce-run--add-common-keys-to-map reduce-mode-map)
-
-(easy-menu-define                       ; (symbol maps doc menu)
-  reduce-mode--run-menu
-  nil
-  "REDUCE mode Run menu -- \
-updates autoload version when this file is loaded."
-  reduce-mode--run-menu-source)         ; defined in reduce-mode.el
-
-;; Update or add the REDUCE mode Run menu:
-(let ((keymap (keymap-lookup reduce-mode-map "<menu-bar>"))
-      (definition (cons "Run-REDUCE" reduce-mode--run-menu)))
-  ;; Redefine the REDUCE mode Run menu autoload version if it exists:
-  (if (keymap-lookup keymap "<run-reduce>")
-      (keymap-set keymap "<run-reduce>" definition)
-    ;; Otherwise, put the REDUCE Mode Run menu on the menu bar AFTER
-    ;; the REDUCE menu:
-    (keymap-set-after keymap "<run-reduce>" definition 'REDUCE)))
+(unless (eq reduce-run-autoload 'menu)
+  (easy-menu-define                     ; (symbol maps doc menu)
+    reduce-mode--run-menu
+    nil
+    "REDUCE mode Run menu"
+    reduce-mode--run-menu-source))      ; defined in reduce-mode.el
 
 
 
