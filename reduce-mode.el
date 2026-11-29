@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-11-29 12:26:12 franc>
+;; Time-stamp: <2026-11-29 16:59:08 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -912,16 +912,18 @@ Return t if match found, nil otherwise."
 
 (defun reduce--skip-comments-forward ()
   "Move forwards across comments and white space of all types."
+  (forward-comment (buffer-size))   ; syntactic comments & white space
   (let (cmnt)
-    (forward-comment (buffer-size)) ; syntactic comments & white space
     (while (setq cmnt (reduce--in-comment-statement-p))
       (goto-char (cdr cmnt))
       (forward-comment (buffer-size))))) ; syntactic comments & white space
 
 (defun reduce--skip-comments-backward ()
   "Move backwards across comments and white space of all types."
+  ;; Skip any line-end comment (which ends AFTER the newline):
+  (search-backward "%" (line-beginning-position) t)
+  (forward-comment (-(buffer-size))) ; syntactic comments & white space
   (let (cmnt)
-    (forward-comment (-(buffer-size))) ; syntactic comments & white space
     (while (setq cmnt (reduce--in-comment-statement-p (1- (point))))
       (goto-char (car cmnt))
       (forward-comment (-(buffer-size)))))) ; syntactic comments & white space
