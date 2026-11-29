@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-11-28 15:30:48 franc>
+;; Time-stamp: <2026-11-29 12:26:12 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -352,13 +352,15 @@ Run mode when used; if it is nil then do nothing."
   (mapc (lambda (x)
           (autoload x "reduce-run")
           (eval `(declare-function ,x "reduce-run" ()))) ; macro!
-        '(switch-to-reduce
-          reduce-eval-region
-          reduce-eval-proc
-          reduce-compile-file
-          reduce-input-file
+        '(run-reduce
+          switch-to-reduce
+          reduce-eval-last-statement
           reduce-eval-line
-          reduce-eval-last-statement)))
+          reduce-eval-proc
+          reduce-eval-region
+          reduce-run-file
+          reduce-input-file
+          reduce-compile-file)))
 
 ;; The key sequences C-c followed by a control character or digit are
 ;; reserved for major modes, but do not bind C-c C-g (cancel) or C-c

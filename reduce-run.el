@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-11-28 15:30:54 franc>
+;; Time-stamp: <2026-11-29 12:55:06 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -917,9 +917,16 @@ using the (buffer-local) value of ‘reduce--package-root-dir-file-name’."
   "Run FILENAME as a REDUCE program in a new process buffer.
 Echo the file contents if ECHO is non-nil.  Start a new REDUCE
 process named from FILENAME and input FILENAME."
-  (interactive (list
-                (read-file-name "Run REDUCE file: ")
-                (y-or-n-p "Echo file input? ")))
+  (interactive
+   (list
+    (read-file-name
+     "Run REDUCE file: "                ;PROMPT
+     nil                                ;DIR
+     nil                                ;DEFAULT-FILENAME
+     nil                                ;MUSTMATCH
+     (and buffer-file-name
+          (file-name-nondirectory buffer-file-name))) ;INITIAL
+    (y-or-n-p "Echo file input? ")))
   (reduce-run--file-or-buffer
    (file-name-nondirectory filename)
    (format "in \"%s\"%c" filename (if echo ?\; ?$))))
