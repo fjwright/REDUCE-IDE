@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-11-29 16:59:08 franc>
+;; Time-stamp: <2026-12-01 16:38:01 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -1321,9 +1321,10 @@ the first procedure before any preceding blank lines."
     (reduce-indent-region (point) (mark))
     (deactivate-mark)))
 
-(defun reduce-indent-region (beg-region end-region)
+(defun reduce-indent-region (beg-region end-region &optional nostrip)
   "Interactively indent region; otherwise BEG-REGION to END-REGION.
-Interactively with prefix arg, indent the whole buffer."
+Interactively with prefix arg, indent the whole buffer.
+Strip trailing white space from lines unless NOSTRIP is non-nil."
   (interactive
    (if current-prefix-arg
        (list (point-min) (point-max))
@@ -1340,7 +1341,7 @@ Interactively with prefix arg, indent the whole buffer."
     (while (< (point) end-region-mark)
       (reduce-indent-line)
       ;; Strip trailing white space from lines:
-      (end-of-line) (delete-horizontal-space)
+      (unless nostrip (end-of-line) (delete-horizontal-space))
       (forward-line))
     (goto-char save-point)
     (set-marker end-region-mark nil)
@@ -2103,7 +2104,7 @@ Position point inside.
 With argument put ‘begin’ and ‘end’ on the same line
 \(see ‘reduce--insert-block-or-group’)."
   (interactive "*P")                    ; error if buffer read-only
-  (reduce--insert-block-or-group "begin" "end" t nosplit))
+  (reduce--insert-block-or-group t nosplit))
 
 (defun reduce-insert-group (&optional nosplit)
   "Insert and indent ‘<<  >>’ group; if NOSPLIT then on same line.
@@ -2111,32 +2112,38 @@ Position point inside.
 With argument put ‘<<’ and ‘>>’ on the same line
 \(see ‘reduce--insert-block-or-group’)."
   (interactive "*P")                    ; error if buffer read-only
-  (reduce--insert-block-or-group "<<" ">>" nil nosplit))
+  (reduce--insert-block-or-group nil nosplit))
 
-(defun reduce--insert-block-or-group (open close block nosplit)
-  "Insert and indent ‘OPEN … CLOSE’ structure and position point inside.
-If the mark is transient and active then enclose the region; otherwise
-if point is not at the end of the line then enclose the rest of the line.
-Leave the mark at the insertion point in the body of a BLOCK.
-If NOSPLIT is non-nil then put OPEN and CLOSE on the same line."
+(defun reduce--insert-block-or-group (block nosplit)
+  "Insert and indent the appropriate “OPEN … CLOSE” structure:
+ “begin scalar ; … end” if BLOCK is non-nil, otherwise “<< … >>”.
+Leave point immediately before “ CLOSE”.  If the mark is transient and
+active then enclose the region; otherwise leave the mark at the
+insertion point inside the structure.  If NOSPLIT is non-nil then put
+“OPEN” and “CLOSE” on the same line."
   (let ((region-beginning (and transient-mark-mode mark-active
                                (region-beginning)))
         (region-end (and transient-mark-mode mark-active
                          (copy-marker (region-end))))
-        finish-marker)
+        indent finish-marker)
     (when region-beginning (goto-char region-beginning))
     ;; Indent or space OPEN appropriately:
-    (if (looking-back "^[ \t]*" (pos-bol))
-        (reduce-indent-line)            ; first text on line
+    (when (and nosplit (not (looking-back "^[ \t]*" (pos-bol))))
       (delete-horizontal-space)
       (insert ?\s))
-    (insert open)
-    (when block
-      (insert " scalar ")
-      (setq finish-marker (point-marker))
-      (insert ";"))
+    (if block
+        (progn
+          (insert "begin scalar ")
+          (setq finish-marker (point-marker))
+          (insert ";"))
+      (insert "<<"))
     (unless (looking-at "[ \t]*$")
-      (if nosplit (insert " ") (newline-and-indent)))
+      (if nosplit
+          (insert " ")
+        (newline)
+        ;; Cannot indent here since incomplete structure causes syntax error!
+        ;; But can indent to match line above plus one step:
+        (indent-to-column (+ indent reduce-indentation))))
     (if region-end
         (progn                          ; better to indent rigidly?
           (reduce-indent-region (point) region-end)
@@ -2152,11 +2159,11 @@ If NOSPLIT is non-nil then put OPEN and CLOSE on the same line."
       (if nosplit (insert " ") (newline-and-indent)))
     (if block (push-mark) (setq finish-marker (point-marker)))
     (if nosplit (insert " ") (newline))
-    (insert close)
-    (if (looking-at "[ \t]*else")
-        (just-one-space)
-      (insert ";")
-      (unless (looking-at "[ \t]*$") (insert "  ")))
+    (insert (if block "end" ">>"))
+    ;; (if (looking-at "[ \t]*else")
+    ;;     (just-one-space)
+    ;;   (insert ";")
+    ;;   (unless (looking-at "[ \t]*$") (insert "  ")))
     (reduce-indent-line)             ; necessary AFTER inserting close
     (goto-char finish-marker)
     (set-marker finish-marker nil)))
@@ -2165,13 +2172,13 @@ If NOSPLIT is non-nil then put OPEN and CLOSE on the same line."
 ;; the expansion should be kept on one line.  The following are
 ;; provided solely to ignore any argument:
 
-(defun reduce-expand-if-then (&optional _arg)
-  "Insert ‘if … then’ and position point inside, ignoring ARG."
-  (reduce-insert-if-then))
+;; (defun reduce-expand-if-then (&optional _arg)
+;;   "Insert ‘if … then’ and position point inside, ignoring ARG."
+;;   (reduce-insert-if-then))
 
-(defun reduce-expand-if-then-else (&optional _arg)
-  "Insert ‘if … then … else’ and position point after ‘if’, ignoring ARG."
-  (reduce-insert-if-then 'else))
+;; (defun reduce-expand-if-then-else (&optional _arg)
+;;   "Insert ‘if … then … else’ and position point after ‘if’, ignoring ARG."
+;;   (reduce-insert-if-then 'else))
 
 
 
