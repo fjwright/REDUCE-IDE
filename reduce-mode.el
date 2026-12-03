@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-03 16:54:18 franc>
+;; Time-stamp: <2026-12-03 17:58:47 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -120,11 +120,12 @@ Note that REDUCE Run inherits from comint."
   :load "reduce-run")
 
 (defcustom reduce-mode-load-hook
-  '((lambda () (require 'reduce-extra)))
+  '((lambda () (require 'reduce-extra) (require 'reduce-run)))
   "List of functions to be called after REDUCE mode is loaded.
 It can be used to customize buffer-independent features of REDUCE mode
 such as keybindings, or load extensions.  By default it loads
-‘reduce-extra’."
+‘reduce-extra’.
+*** This hook is obsolete; use `with-eval-after-load' instead. ***"
   :type 'hook
   :link '(custom-manual "(reduce-ide)Hooks")
   :group 'reduce)
@@ -320,20 +321,20 @@ off in each buffer independently using the command
 
 ;; Run:
 
-(define-obsolete-variable-alias 'autoload-reduce-run 'reduce-run-autoload "1.11")
-
-(defcustom reduce-run-autoload 'menu
-  "Whether, and if so how, to autoload REDUCE Run mode.
-Loading it is necessary only if you plan to run REDUCE within
-REDUCE IDE.  If the value is t then load REDUCE Run mode after
-‘reduce-mode’ has loaded; if it is ‘menu’ (the default) then
-display a version of the REDUCE Mode Run menu that loads REDUCE
-Run mode when used; if it is nil then do nothing."
+(defcustom reduce-run-autoload nil
+  "Whether to autoload REDUCE Run mode.
+Loading it is necessary only if you plan to run REDUCE within REDUCE
+IDE.  If the value is non-nil then load REDUCE Run mode after
+‘reduce-mode’ has loaded.
+*** This option is obsolete; use `reduce-mode-load-hook' or, preferably,
+`with-eval-after-load' instead. ***"
+  :package-version '(reduce-ide . "1.15")
   :type '(choice (const :tag "Load REDUCE Run mode" t)
-                 (const :tag "Display REDUCE Mode Run menu" menu)
                  (const :tag "Do nothing" nil))
   :link '(custom-manual "(reduce-ide)Major mode menu")
   :group 'reduce-run)
+(make-obsolete-variable 'reduce-run-autoload
+                        "use `with-eval-after-load' instead." "28.1")
 
 ;; Internal variables:
 
@@ -345,22 +346,6 @@ Run mode when used; if it is nil then do nothing."
 ;;;; **********************
 ;;;; Keyboard and menu maps
 ;;;; **********************
-
-;; Functions defined in "reduce-run.el".
-;; Should make `'reduce-mode--run-menu-item-autoload' etc. redundant!
-(eval-when-compile
-  (mapc (lambda (x)
-          (autoload x "reduce-run")
-          (eval `(declare-function ,x "reduce-run" ()))) ; macro!
-        '(run-reduce
-          switch-to-reduce
-          reduce-eval-last-statement
-          reduce-eval-line
-          reduce-eval-proc
-          reduce-eval-region
-          reduce-run-file
-          reduce-input-file
-          reduce-compile-file)))
 
 ;; The key sequences C-c followed by a control character or digit are
 ;; reserved for major modes, but do not bind C-c C-g (cancel) or C-c
@@ -393,62 +378,7 @@ Run mode when used; if it is nil then do nothing."
   "C-c i" #'reduce-insert-if-then
   "C-c b" #'reduce-insert-block
   "C-c <" #'reduce-insert-group
-  "C-M-l" #'reduce-reposition-window
-  ;; These commands augment REDUCE mode, so you can process REDUCE
-  ;; code in file editing buffers:
-  "C-x C-e" #'reduce-eval-last-statement ; Emacs convention
-  "C-c C-M-e" #'reduce-eval-line
-  "C-M-x" #'reduce-eval-proc            ; Emacs convention
-  "C-c C-r" #'reduce-eval-region
-  "C-c C-M-b" #'reduce-run-buffer
-  "C-c C-z" #'switch-to-reduce
-  ;; Commands also available in REDUCE Run mode:
-  "M-R" #'run-reduce
-  "C-c C-M-f" #'reduce-run-file
-  "C-c C-f" #'reduce-input-file
-  "C-c C-M-c" #'reduce-compile-file)
-
-(defconst reduce--common-run-menu-items
-  '(["Run File…" reduce-run-file
-     :help "Run selected REDUCE source file in a new REDUCE process"]
-    "--"
-    ["Input File…" reduce-input-file
-     :help "Input selected REDUCE source file into selected REDUCE process"]
-    ["Compile File…" reduce-compile-file
-     :help "Compile selected REDUCE source file to selected FASL file"]
-    "--")
-  "List of menu items common to REDUCE mode and REDUCE Run mode.")
-
-(defconst reduce-mode--run-menu-source
-  `("Run-REDUCE"
-    ["Run REDUCE" run-reduce
-     :help "Start a new REDUCE process if necessary"]
-    ["Run Buffer" reduce-run-buffer
-     :help "Run the current buffer in a new REDUCE process"]
-    ,@reduce--common-run-menu-items
-    ["Input Last Statement" reduce-eval-last-statement
-     :help "Input the statement before point to a REDUCE process"]
-    ["Input Line" reduce-eval-line
-     :help "Input the line containing point to a REDUCE process"]
-    ["Input Procedure" reduce-eval-proc
-     :help "Input the procedure containing point to a REDUCE process"]
-    ["Input Region" reduce-eval-region :active mark-active
-     :help "Input the selected region to a REDUCE process"]
-    "--"
-    ["Switch To REDUCE" switch-to-reduce
-     :help "Select and switch to a REDUCE process"]
-    ["Customize…" (customize-group 'reduce-run)
-     :help "Customize REDUCE Run mode"])
-  "REDUCE mode Run-REDUCE menu.")
-
-;; REDUCE-run menu
-;; Must be defined before reduce-mode-menu so as to be displayed after!
-(when (eq reduce-run-autoload 'menu)
-  (easy-menu-define                     ; (symbol maps doc menu)
-    nil
-    reduce-mode-map
-    "REDUCE mode Run Menu"
-    reduce-mode--run-menu-source))
+  "C-M-l" #'reduce-reposition-window)
 
 (easy-menu-define                       ; (symbol maps doc menu)
   nil
@@ -2697,6 +2627,7 @@ assumed to be bound locally in the caller."
 
 (run-hooks 'reduce-mode-load-hook)
 
-(when (eq reduce-run-autoload t) (require 'reduce-run))
+;; Obsolete; use `with-eval-after-load' instead.
+(when reduce-run-autoload (require 'reduce-run))
 
 ;;; reduce-mode.el ends here

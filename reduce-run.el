@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-11-29 12:55:06 franc>
+;; Time-stamp: <2026-12-03 18:12:40 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -269,6 +269,17 @@ mode such as keybindings, or load extensions."
 ;;;; Keyboard and menu maps
 ;;;; ======================
 
+(defconst reduce--common-run-menu-items
+  '(["Run File…" reduce-run-file
+     :help "Run selected REDUCE source file in a new REDUCE process"]
+    "--"
+    ["Input File…" reduce-input-file
+     :help "Input selected REDUCE source file into selected REDUCE process"]
+    ["Compile File…" reduce-compile-file
+     :help "Compile selected REDUCE source file to selected FASL file"]
+    "--")
+  "List of menu items common to REDUCE mode and REDUCE Run mode.")
+
 ;; The key sequences C-c followed by a control character or digit are
 ;; reserved for major modes, but do not bind C-c C-g (cancel) or C-c
 ;; C-h (help).  Also, avoid binding C-c C-c, C-c C-d, C-c C-z and C-c
@@ -294,18 +305,63 @@ mode such as keybindings, or load extensions."
      :help "Stop REDUCE if running in this buffer, then (re)start it"]
     ["Load Package…" reduce-load-package
      :help "Load selected REDUCE package into selected REDUCE process"]
-    ,@reduce--common-run-menu-items     ; defined in reduce-mode.el
+    ,@reduce--common-run-menu-items
     ["Customize…" (customize-group 'reduce-run)
      :help "Customize REDUCE Run mode"]
     ["Show Version" reduce-ide-version
      :help "Show the REDUCE IDE version"]))
 
-(unless (eq reduce-run-autoload 'menu)
-  (easy-menu-define                     ; (symbol maps doc menu)
-    reduce-mode--run-menu
-    nil
-    "REDUCE mode Run menu"
-    reduce-mode--run-menu-source))      ; defined in reduce-mode.el
+;; These commands augment REDUCE mode, so you can process REDUCE code
+;; in file editing buffers:
+(defvar-keymap reduce-mode-map
+  "C-x C-e" #'reduce-eval-last-statement ; Emacs convention
+  "C-c C-M-e" #'reduce-eval-line
+  "C-M-x" #'reduce-eval-proc            ; Emacs convention
+  "C-c C-r" #'reduce-eval-region
+  "C-c C-M-b" #'reduce-run-buffer
+  "C-c C-z" #'switch-to-reduce
+  ;; Commands also available in REDUCE Run mode:
+  "M-R" #'run-reduce
+  "C-c C-M-f" #'reduce-run-file
+  "C-c C-f" #'reduce-input-file
+  "C-c C-M-c" #'reduce-compile-file)
+
+(defconst reduce-mode--run-menu-source
+  `("Run-REDUCE"
+    ["Run REDUCE" run-reduce
+     :help "Start a new REDUCE process if necessary"]
+    ["Run Buffer" reduce-run-buffer
+     :help "Run the current buffer in a new REDUCE process"]
+    ,@reduce--common-run-menu-items
+    ["Input Last Statement" reduce-eval-last-statement
+     :help "Input the statement before point to a REDUCE process"]
+    ["Input Line" reduce-eval-line
+     :help "Input the line containing point to a REDUCE process"]
+    ["Input Procedure" reduce-eval-proc
+     :help "Input the procedure containing point to a REDUCE process"]
+    ["Input Region" reduce-eval-region :active mark-active
+     :help "Input the selected region to a REDUCE process"]
+    "--"
+    ["Switch To REDUCE" switch-to-reduce
+     :help "Select and switch to a REDUCE process"]
+    ["Customize…" (customize-group 'reduce-run)
+     :help "Customize REDUCE Run mode"])
+  "REDUCE mode Run-REDUCE menu.")
+
+;; (unless (eq reduce-run-autoload 'menu)
+;;   (easy-menu-define                     ; (symbol maps doc menu)
+;;     reduce-mode--run-menu
+;;     nil
+;;     "REDUCE mode Run menu"
+;;     reduce-mode--run-menu-source))      ; defined in reduce-mode.el
+
+;; REDUCE-run menu
+;; Must be defined before reduce-mode-menu so as to be displayed after!
+(easy-menu-define                       ; (symbol maps doc menu)
+  nil
+  reduce-mode-map
+  "REDUCE mode Run Menu"
+  reduce-mode--run-menu-source)
 
 
 

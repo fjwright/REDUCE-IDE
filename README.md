@@ -64,6 +64,8 @@ Optional:
   * Move non-completions into a new shared abbrevs table and enable abbrev-mode by default; to turn it off, customize `reduce-mode-hook` and/or `reduce-run-mode-hook` to remove `abbrev-mode`.
   * **Incompatible change:** Replace `reduce-completion-alist` with `reduce-completion-list`, since completions are now just strings.
 * Fix REDUCE Run mode commands and menu available in REDUCE mode to load `reduce-run.el`.
+* Improve `reduce-insert-block` and `reduce-insert-group`.
+* Remove the facility to load just the Run mode menu into REDUCE mode, which didn't really work; either load all of `reduce-run` or don't!  Declare `reduce-run-autoload` obsolete; use `reduce-mode-load-hook` or, preferably, `with-eval-after-load` instead.
 
 <!-- Local Variables: -->
 <!-- fill-column: 1000 -->
