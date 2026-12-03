@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-01 16:38:01 franc>
+;; Time-stamp: <2026-12-03 16:54:18 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -2115,56 +2115,69 @@ With argument put ‘<<’ and ‘>>’ on the same line
   (reduce--insert-block-or-group nil nosplit))
 
 (defun reduce--insert-block-or-group (block nosplit)
-  "Insert and indent the appropriate “OPEN … CLOSE” structure:
- “begin scalar ; … end” if BLOCK is non-nil, otherwise “<< … >>”.
+  "Insert and indent the appropriate “OPEN … CLOSE” structure.
 Leave point immediately before “ CLOSE”.  If the mark is transient and
 active then enclose the region; otherwise leave the mark at the
 insertion point inside the structure.  If NOSPLIT is non-nil then put
 “OPEN” and “CLOSE” on the same line."
-  (let ((region-beginning (and transient-mark-mode mark-active
-                               (region-beginning)))
-        (region-end (and transient-mark-mode mark-active
-                         (copy-marker (region-end))))
-        indent finish-marker)
+  (let (region-beginning region-end start finish-marker)
+    (when (and transient-mark-mode mark-active)
+      (setq region-beginning (region-beginning) ; doesn't move, number OK
+            region-end (copy-marker (region-end)))) ; moves, must be marker
+
     (when region-beginning (goto-char region-beginning))
-    ;; Indent or space OPEN appropriately:
-    (when (and nosplit (not (looking-back "^[ \t]*" (pos-bol))))
-      (delete-horizontal-space)
-      (insert ?\s))
+
+    ;; Space before OPEN:
+    (when (not (looking-back "^[ \t]*" (pos-bol)))
+      (just-one-space))
+    ;; Insert OPEN:
+    (unless nosplit (setq start (point)))
     (if block
         (progn
           (insert "begin scalar ")
           (setq finish-marker (point-marker))
-          (insert ";"))
+          (insert ?\;))
       (insert "<<"))
-    (unless (looking-at "[ \t]*$")
-      (if nosplit
-          (insert " ")
-        (newline)
-        ;; Cannot indent here since incomplete structure causes syntax error!
-        ;; But can indent to match line above plus one step:
-        (indent-to-column (+ indent reduce-indentation))))
+    ;; Space after OPEN:
+    (if nosplit (insert ?\s) (newline))
+
     (if region-end
-        (progn                          ; better to indent rigidly?
-          (reduce-indent-region (point) region-end)
-          (goto-char region-end)
-          (if (bolp) (backward-char))
-          (set-marker region-end nil))
-      (unless (looking-at "[ \t]*$")
-        ;; (reduce-forward-statement 1)
-        (end-of-line)
-        (setq region-end t)))
-    (unless region-end
-      ;; (reduce-indent-line)              ; moved up
-      (if nosplit (insert " ") (newline-and-indent)))
-    (if block (push-mark) (setq finish-marker (point-marker)))
-    (if nosplit (insert " ") (newline))
+        ;; Wrap content, leave point after:
+        (progn (goto-char region-end)
+               (set-marker region-end nil)
+               (when nosplit
+                 ;; Avoid trailing blank line:
+                 (delete-horizontal-space)
+                 (when (bolp) (delete-char -1)))
+               (unless block (setq finish-marker (point-marker))))
+      (unless block (setq finish-marker (point-marker)))
+      ;; Blank line for content, leave point before:
+      (unless nosplit (newline)))
+
+    ;; Space before CLOSE:
+    (if nosplit
+        (insert ?\s)
+      ;; Newline only if necessary:
+      (delete-horizontal-space)
+      (unless (bolp) (newline)))
+    ;; Insert CLOSE:
     (insert (if block "end" ">>"))
-    ;; (if (looking-at "[ \t]*else")
-    ;;     (just-one-space)
-    ;;   (insert ";")
-    ;;   (unless (looking-at "[ \t]*$") (insert "  ")))
-    (reduce-indent-line)             ; necessary AFTER inserting close
+    ;; Space after CLOSE:
+    (if nosplit
+        (when (looking-at "\\s *\\(?:\\w\\|\\s_\\)") ; identifier
+          (just-one-space))
+      ;; Put a trailing "else" onto the same line:
+      (if (looking-at "\\(\\(?:\\s *\n\\)+\\s *\\)else")
+          (progn
+            (replace-match "" nil nil nil 1)
+            (insert ?\s))
+        (unless (looking-at "\\s *$") (newline))))
+    ;; Indent split structure *without* stripping trailing white space
+    ;; from lines:
+    (unless nosplit
+      (set-marker-insertion-type finish-marker t)
+      (reduce-indent-region start (point) t))
+    ;; Set point
     (goto-char finish-marker)
     (set-marker finish-marker nil)))
 
