@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-12-03 18:12:40 franc>
+;; Time-stamp: <2026-12-04 16:42:57 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -313,7 +313,7 @@ mode such as keybindings, or load extensions."
 
 ;; These commands augment REDUCE mode, so you can process REDUCE code
 ;; in file editing buffers:
-(defvar-keymap reduce-mode-map
+(define-keymap :keymap reduce-mode-map
   "C-x C-e" #'reduce-eval-last-statement ; Emacs convention
   "C-c C-M-e" #'reduce-eval-line
   "C-M-x" #'reduce-eval-proc            ; Emacs convention
@@ -326,7 +326,10 @@ mode such as keybindings, or load extensions."
   "C-c C-f" #'reduce-input-file
   "C-c C-M-c" #'reduce-compile-file)
 
-(defconst reduce-mode--run-menu-source
+(easy-menu-define                       ; (symbol maps doc menu)
+  reduce-mode--run-menu
+  nil
+  "REDUCE mode Run menu"
   `("Run-REDUCE"
     ["Run REDUCE" run-reduce
      :help "Start a new REDUCE process if necessary"]
@@ -345,23 +348,15 @@ mode such as keybindings, or load extensions."
     ["Switch To REDUCE" switch-to-reduce
      :help "Select and switch to a REDUCE process"]
     ["Customize…" (customize-group 'reduce-run)
-     :help "Customize REDUCE Run mode"])
-  "REDUCE mode Run-REDUCE menu.")
+     :help "Customize REDUCE Run mode"]))
 
-;; (unless (eq reduce-run-autoload 'menu)
-;;   (easy-menu-define                     ; (symbol maps doc menu)
-;;     reduce-mode--run-menu
-;;     nil
-;;     "REDUCE mode Run menu"
-;;     reduce-mode--run-menu-source))      ; defined in reduce-mode.el
-
-;; REDUCE-run menu
-;; Must be defined before reduce-mode-menu so as to be displayed after!
-(easy-menu-define                       ; (symbol maps doc menu)
-  nil
-  reduce-mode-map
-  "REDUCE mode Run Menu"
-  reduce-mode--run-menu-source)
+(let ((keymap (lookup-key reduce-mode-map [menu-bar]))
+      (definition (cons "Run REDUCE" reduce-mode--run-menu)))
+  ;; Put the REDUCE Mode Run menu on the menu bar AFTER the REDUCE
+  ;; menu:
+  (define-key-after keymap
+    [Run\ REDUCE]
+    definition 'REDUCE))
 
 
 
