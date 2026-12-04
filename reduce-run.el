@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-12-04 16:42:57 franc>
+;; Time-stamp: <2026-12-04 16:59:05 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -301,6 +301,8 @@ mode such as keybindings, or load extensions."
   "C-c C-M-c" #'reduce-compile-file
   :menu
   `("REDUCE"
+    ["Run REDUCE" run-reduce
+     :help "Start a new REDUCE process if necessary"]
     ["(Re)Run REDUCE" rerun-reduce
      :help "Stop REDUCE if running in this buffer, then (re)start it"]
     ["Load Package…" reduce-load-package
@@ -350,13 +352,11 @@ mode such as keybindings, or load extensions."
     ["Customize…" (customize-group 'reduce-run)
      :help "Customize REDUCE Run mode"]))
 
-(let ((keymap (lookup-key reduce-mode-map [menu-bar]))
-      (definition (cons "Run REDUCE" reduce-mode--run-menu)))
-  ;; Put the REDUCE Mode Run menu on the menu bar AFTER the REDUCE
-  ;; menu:
-  (define-key-after keymap
-    [Run\ REDUCE]
-    definition 'REDUCE))
+;; Put the REDUCE mode Run menu on the menu bar AFTER the REDUCE menu:
+(define-key-after (lookup-key reduce-mode-map [menu-bar])
+  [Run\ REDUCE]
+  (cons "Run REDUCE" reduce-mode--run-menu)
+  'REDUCE)
 
 
 
