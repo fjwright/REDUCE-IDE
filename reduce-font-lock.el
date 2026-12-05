@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: 6 June 2022 as a separate file (was part of reduce-mode.el)
-;; Time-stamp: <2026-10-18 17:45:14 franc>
+;; Time-stamp: <2026-12-05 16:39:28 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
 ;; This file is part of REDUCE IDE.
@@ -564,34 +564,34 @@ which must be done in ‘reduce-mode’."
 ;;;;; *****************************
 
 (defface reduce-header
-  '((t :height 1.2 :weight bold :underline
+  '((t :inherit bold :height 1.2 :underline
        (:color foreground-color :style line :position t)
        :overline t :background "gray95" :extend t))
   "Face used by Font Lock mode to highlight REDUCE headers."
   :group 'reduce-run
   :group 'font-lock-faces
-  :package-version '(reduce-ide . "1.14.2"))
+  :package-version '(reduce-ide . "1.15"))
 
 (defface reduce-error
   '((t :inherit error))
   "Face used by Font Lock mode to highlight REDUCE errors."
   :group 'reduce-run
   :group 'font-lock-faces
-  :package-version '(reduce-ide . "1.14.1"))
+  :package-version '(reduce-ide . "1.15"))
 
 (defface reduce-warning
   '((t :inherit warning))
   "Face used by Font Lock mode to highlight REDUCE warnings."
   :group 'reduce-run
   :group 'font-lock-faces
-  :package-version '(reduce-ide . "1.14.1"))
+  :package-version '(reduce-ide . "1.15"))
 
 (defface reduce-trace
   '((t :inherit success))
   "Face used by Font Lock mode to highlight REDUCE tracing."
   :group 'reduce-run
   :group 'font-lock-faces
-  :package-version '(reduce-ide . "1.14.1"))
+  :package-version '(reduce-ide . "1.15"))
 
 (defconst reduce-font-lock--run-keywords
   '(

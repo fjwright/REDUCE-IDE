@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-03 17:58:47 franc>
+;; Time-stamp: <2026-12-05 16:34:16 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -120,17 +120,15 @@ Note that REDUCE Run inherits from comint."
   :load "reduce-run")
 
 (defcustom reduce-mode-load-hook
-  '((lambda () (require 'reduce-extra) (require 'reduce-run)))
+  '((lambda () (require 'reduce-extra t)))
   "List of functions to be called after REDUCE mode is loaded.
 It can be used to customize buffer-independent features of REDUCE mode
 such as keybindings, or load extensions.  By default it loads
-‘reduce-extra’.
-*** This hook is obsolete; use `with-eval-after-load' instead. ***"
+‘reduce-extra’.  Note that it may be better to use the standard Emacs
+facilities `eval-after-load' or `with-eval-after-load'."
   :type 'hook
   :link '(custom-manual "(reduce-ide)Hooks")
   :group 'reduce)
-(make-obsolete-variable 'reduce-mode-load-hook
-                        "use `with-eval-after-load' instead." "28.1")
 
 (defcustom reduce-mode-hook '(abbrev-mode reduce-word-mode)
   "List of functions to be called when REDUCE mode is entered.
@@ -141,25 +139,6 @@ default it turns on ‘reduce-word-mode’, defined in ‘reduce-extra’."
   :group 'reduce)
 
 ;; Interface:
-
-(define-obsolete-variable-alias 'reduce-imenu
-  'reduce-imenu-add "REDUCE IDE 1.11")
-
-(defcustom reduce-imenu-add t
-  "If non-nil REDUCE mode automatically calls ‘imenu-add-menubar-index’.
-This adds an “Index” menu to the menubar."
-  :package-version '(reduce-ide . "1.11")
-  :type 'boolean
-  :link '(custom-manual "(reduce-ide)Imenu")
-  :group 'reduce-interface)
-
-(defcustom reduce-max-escape-tries 2
-  "Number of attempts required to escape a block or group.
-This relates to repeated use of ‘reduce-forward-statement’ or
-‘reduce-backward-statement’ from inside the block or group."
-  :type 'integer
-  :link '(custom-manual "(reduce-ide)Statements")
-  :group 'reduce-interface)
 
 (make-obsolete-variable
  'reduce-completion-alist
@@ -224,6 +203,38 @@ This relates to repeated use of ‘reduce-forward-statement’ or
   :type '(repeat string)
   :link '(custom-manual "(reduce-ide)Completion")
   :group 'reduce-interface)
+
+(defcustom reduce-imenu-add t
+  "If non-nil REDUCE mode automatically calls ‘imenu-add-menubar-index’.
+This adds an “Index” menu to the menubar."
+  :package-version '(reduce-ide . "1.11")
+  :type 'boolean
+  :link '(custom-manual "(reduce-ide)Imenu")
+  :group 'reduce-interface)
+
+(defcustom reduce-max-escape-tries 2
+  "Number of attempts required to escape a block or group.
+This relates to repeated use of ‘reduce-forward-statement’ or
+‘reduce-backward-statement’ from inside the block or group."
+  :type 'integer
+  :link '(custom-manual "(reduce-ide)Statements")
+  :group 'reduce-interface)
+
+;; (defcustom reduce-tags-table nil
+;;   "If non-nil REDUCE mode automatically applies `visit-tags-table' locally.
+;; The value should be a directory or file name, or nil.
+;; A directory name means the file TAGS in that directory."
+;;   ;; Offer value of "reduce-root-dir-file-name/packages"?  If so,
+;;   ;; should perhaps move reduce-root-dir-file-name into this file!
+;;   :package-version '(reduce-ide . "1.15")
+;;   :type '(choice directory
+;;                  (file :must-match t)
+;;                  (const :tag "Do nothing" nil))
+;;   :group 'reduce-interface)
+
+;; USE THIS INSTEAD OF ABOVE:
+;; If you enable the ‘etags-regen-mode’ global minor mode, it will
+;; automatically find and visit the tags table file when needed.
 
 ;; Formatting:
 
@@ -325,16 +336,12 @@ off in each buffer independently using the command
   "Whether to autoload REDUCE Run mode.
 Loading it is necessary only if you plan to run REDUCE within REDUCE
 IDE.  If the value is non-nil then load REDUCE Run mode after
-‘reduce-mode’ has loaded.
-*** This option is obsolete; use `reduce-mode-load-hook' or, preferably,
-`with-eval-after-load' instead. ***"
+‘reduce-mode’ has loaded."
   :package-version '(reduce-ide . "1.15")
   :type '(choice (const :tag "Load REDUCE Run mode" t)
                  (const :tag "Do nothing" nil))
   :link '(custom-manual "(reduce-ide)Major mode menu")
   :group 'reduce-run)
-(make-obsolete-variable 'reduce-run-autoload
-                        "use `with-eval-after-load' instead." "28.1")
 
 ;; Internal variables:
 
@@ -591,6 +598,7 @@ also affects this mode.  Entry to this mode runs the hooks on
        (reduce-show-delim-mode))
   (when reduce-show-proc-mode-on (reduce-show-proc-mode))
   (when reduce-auto-indent-mode-on (reduce-auto-indent-mode))
+  ;; (when reduce-tags-table (visit-tags-table reduce-tags-table t))
   ;; This seems to be obsolete in Emacs 26!
   ;; Experimental support for outline minor mode (cf. lisp-mode.el)
   ;; ‘outline-regexp’ must match ‘heading’ from beginning of line;
@@ -2627,7 +2635,6 @@ assumed to be bound locally in the caller."
 
 (run-hooks 'reduce-mode-load-hook)
 
-;; Obsolete; use `with-eval-after-load' instead.
-(when reduce-run-autoload (require 'reduce-run))
+(when reduce-run-autoload (require 'reduce-run t))
 
 ;;; reduce-mode.el ends here
