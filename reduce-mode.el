@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-05 16:34:16 franc>
+;; Time-stamp: <2026-12-06 17:42:08 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -89,9 +89,11 @@ Precisely, a single white space (including newline), or a single
 
 ;;;###autoload
 (defgroup reduce nil
-  "Support for editing and running REDUCE code."
+  "Support for editing and running REDUCE code.
+Note that REDUCE mode inherits from `prog-mode'."
   :tag "REDUCE"
   :group 'languages
+  :link '(custom-group-link prog-mode)
   :link '(custom-manual "(reduce-ide)Top")
   :link '(url-link "https://reduce-algebra.sourceforge.io/reduce-ide/"))
 
@@ -112,7 +114,7 @@ Precisely, a single white space (including newline), or a single
 
 (defgroup reduce-run nil
   "Support for running REDUCE code.
-Note that REDUCE Run inherits from comint."
+Note that REDUCE Run inherits from `comint'."
   :tag "REDUCE Run"
   :group 'reduce
   :link '(custom-group-link comint)
@@ -120,12 +122,12 @@ Note that REDUCE Run inherits from comint."
   :load "reduce-run")
 
 (defcustom reduce-mode-load-hook
-  '((lambda () (require 'reduce-extra t)))
+  '((lambda () (require 'reduce-extra nil t)))
   "List of functions to be called after REDUCE mode is loaded.
 It can be used to customize buffer-independent features of REDUCE mode
-such as keybindings, or load extensions.  By default it loads
-‘reduce-extra’.  Note that it may be better to use the standard Emacs
-facilities `eval-after-load' or `with-eval-after-load'."
+such as keybindings, or load extensions.  By default it loads the
+‘reduce-extra’ library.  Note that it may be better to use the standard
+Emacs facilities `eval-after-load' or `with-eval-after-load'."
   :type 'hook
   :link '(custom-manual "(reduce-ide)Hooks")
   :group 'reduce)
@@ -133,7 +135,8 @@ facilities `eval-after-load' or `with-eval-after-load'."
 (defcustom reduce-mode-hook '(abbrev-mode reduce-word-mode)
   "List of functions to be called when REDUCE mode is entered.
 It can be used to customize buffer-local features of REDUCE mode.  By
-default it turns on ‘reduce-word-mode’, defined in ‘reduce-extra’."
+default it turns on ‘abbrev-mode’ and ‘reduce-word-mode’ (defined in the
+‘reduce-extra’ library)."
   :type 'hook
   :link '(custom-manual "(reduce-ide)Hooks")
   :group 'reduce)
@@ -590,11 +593,11 @@ also affects this mode.  Entry to this mode runs the hooks on
   :group 'reduce
   ;; Optionally set up font-lock-mode:
   (and reduce-font-lock-mode-on
-       (require 'reduce-font-lock "reduce-font-lock" t)
+       (require 'reduce-font-lock nil t)
        (reduce-font-lock-mode))
   ;; Optionally turn on REDUCE minor modes:
   (and reduce-show-delim-mode-on
-       (require 'reduce-delim "reduce-delim" t)
+       (require 'reduce-delim nil t)
        (reduce-show-delim-mode))
   (when reduce-show-proc-mode-on (reduce-show-proc-mode))
   (when reduce-auto-indent-mode-on (reduce-auto-indent-mode))
@@ -2635,6 +2638,6 @@ assumed to be bound locally in the caller."
 
 (run-hooks 'reduce-mode-load-hook)
 
-(when reduce-run-autoload (require 'reduce-run t))
+(when reduce-run-autoload (require 'reduce-run nil t))
 
 ;;; reduce-mode.el ends here

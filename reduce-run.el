@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-12-04 16:59:05 franc>
+;; Time-stamp: <2026-12-06 17:42:45 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -255,8 +255,6 @@ mode such as keybindings, or load extensions."
   :type 'hook
   :link '(custom-manual "(reduce-ide)Hooks")
   :group 'reduce-run)
-(make-obsolete-variable 'reduce-run-load-hook
-                        "use `with-eval-after-load' instead." "28.1")
 
 (defcustom reduce-run-mode-hook '(abbrev-mode)
   "Hook for customising REDUCE Run mode."
@@ -418,11 +416,11 @@ also affects this mode.  Entry to this mode runs the hooks on
   :abbrev-table reduce-mode-abbrev-table
   ;; Optionally set up font-lock-mode:
   (and reduce-font-lock-mode-on
-       (require 'reduce-font-lock "reduce-font-lock" t)
+       (require 'reduce-font-lock nil t)
        (reduce-font-lock--run-mode))
   ;; Optionally set up reduce-show-delim-mode:
   (and reduce-show-delim-mode-on
-       (require 'reduce-delim "reduce-delim" t)
+       (require 'reduce-delim nil t)
        (reduce-show-delim-mode))
   (setq comint-input-ignoredups t)      ; buffer-local
   (setq-local comint-input-filter #'reduce-run--input-filter
