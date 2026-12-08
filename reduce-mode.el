@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-06 17:42:08 franc>
+;; Time-stamp: <2026-12-08 17:22:45 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -664,6 +664,7 @@ Mark ! followed by \" as having punctuation syntax (syntax-code
 REDUCE major mode (‘reduce-mode’) plus View minor mode (‘view-mode’).
 
 \\{view-mode-map}\n\n\\{reduce-mode-map}"
+  (interactive)
   (reduce-mode)
   (view-mode))
 
