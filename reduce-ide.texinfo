@@ -2,7 +2,7 @@
 @c %**start of header
 @settitle GNU Emacs REDUCE Integrated Development Environment
 @c Manual last updated:
-@set UPDATED Time-stamp: <2026-12-07 17:18:46 franc>
+@set UPDATED Time-stamp: <2026-12-08 17:13:57 franc>
 @c Software version:
 @set VERSION 1.15
 @afourpaper
@@ -83,24 +83,24 @@ Manual last updated @value{UPDATED}
 @end ifnottex
 
 @menu
-* Introduction::                What is REDUCE IDE?
-* General::                     General features of REDUCE mode
-* Statements::                  Commands that operate on statements
-* Procedures::                  Commands that operate on procedures
-* Comments::                    Support for REDUCE comments
-* Indentation::                 Commands for automatic indentation
-* Structures::                  Structure templates
-* Completion::                  Completion and expansion of REDUCE keywords
-* Font-Lock::                   Font selection for syntactic highlighting
-* Information::                 Procedure, operator and variable information
-* Running::                     Running REDUCE in an Emacs window
-* Miscellaneous::               Miscellaneous features
-* Customization::               Options that control REDUCE IDE
-* Feedback::                    Bug reports, suggestions, comments, @dots{}
-* Command Index::               Index of REDUCE IDE commands
-* Variable Index::              Index of REDUCE IDE configuration variables
-* Keystroke Index::             Index of REDUCE IDE keystrokes
-* Concept Index::               Index of general REDUCE IDE concepts
+* Introduction::        What is REDUCE IDE?
+* General::             General features of REDUCE mode
+* Statements::          Commands that operate on statements
+* Procedures::          Commands that operate on procedures
+* Comments::            Support for REDUCE comments
+* Indentation::         Commands for automatic indentation
+* Structures::          Structure templates
+* Completion::          Completion and expansion of REDUCE keywords
+* Font-Lock::           Font selection for syntactic highlighting
+* Information::         Procedure, operator and variable information
+* Running::             Running REDUCE in an Emacs window
+* Miscellaneous::       Miscellaneous features
+* Customization::       Options that control REDUCE IDE
+* Feedback::            Bug reports, suggestions, comments, @dots{}
+* Command Index::       Index of REDUCE IDE commands
+* Variable Index::      Index of REDUCE IDE configuration variables
+* Keystroke Index::     Index of REDUCE IDE keystrokes
+* Concept Index::       Index of general REDUCE IDE concepts
 @end menu
 
 @c ===================================================================
@@ -1094,9 +1094,9 @@ file, the standard Emacs ``tag'' facility is the best way to find a
 procedure or operator definition rapidly in another file.
 
 @menu
-* Show Proc::                   Showing the current procedure
-* Imenu::                       Menu access to procedures, etc.
-* Tags::                        Tag access to procedures and operators
+* Show Proc::   Showing the current procedure
+* Imenu::       Menu access to procedures, etc.
+* Tags::        Tag access to procedures and operators
 @end menu
 
 @node Show Proc, Imenu, Information, Information
@@ -1276,7 +1276,7 @@ automatically.
 * Running REDUCE::      Running, rerunning and switching to REDUCE
 * Running Programs::    Running complete REDUCE programs
 * Evaluating Code::     Inputting code fragments to REDUCE
-* Processing Files::    Inputting, loading and compiling REDUCE files
+* Processing Files::    Inputting and compiling REDUCE files
 @end menu
 
 @c -------------------------------------------------------------------
@@ -1549,6 +1549,24 @@ to REDUCE by terminating each line with @kbd{Control-@key{RET}}.
 Insert a newline without sending any input to REDUCE.
 @end table
 
+There is convenient keyboard and menu support for loading standard
+REDUCE packages.
+
+@table @kbd
+@item C-c C-M-l
+@kindex C-c C-M-l
+@itemx M-x reduce-load-package
+@findex reduce-load-package
+Read a REDUCE package name from the minibuffer and load it into a
+REDUCE process.  The read process uses completion based on the file
+@code{package.map} in the REDUCE source code package directory
+specified by the option @code{reduce-packages-directory}, which
+should automatically be set correctly when REDUCE Run mode loads.
+Pressing the @key{TAB} key should list the packages available, from
+which you can select in the usual way, such as by clicking on a
+package name with the mouse.
+@end table
+
 Completion and abbrev-mode work the same in REDUCE Run mode as in
 REDUCE mode.
 
@@ -1614,8 +1632,8 @@ independently.  Both commands prompt for the REDUCE command to run
 This command reads a file name from the minibuffer, starts REDUCE in a
 new process buffer named uniquely by the file (unless it already
 exists) and inputs the file into REDUCE.  It asks whether you want the
-input echoed.  The key binding is provided in both REDUCE Edit and Run
-modes.
+input echoed.  The key binding is provided in both REDUCE mode and
+REDUCE Run mode.
 
 @item C-c C-M-b
 @kindex C-c C-M-b
@@ -1640,7 +1658,7 @@ process buffer.  They all use @command{switch-to-reduce} to decide
 where to send the code.  With a prefix argument, the commands also
 explicitly switch to the REDUCE process window.
 
-The following key bindings are added to REDUCE mode:
+The following key bindings are added to REDUCE mode (only):
 
 @table @kbd
 @item C-x C-e
@@ -1679,13 +1697,13 @@ This command sends the code in the selected region to REDUCE.
 @c -------------------------------------------------------------------
 
 @node Processing Files,  , Evaluating Code, Running
-@section Inputting, loading and compiling REDUCE files
+@section Inputting and compiling REDUCE files
 @cindex Key bindings
 @cindex Menu
 
 The following commands deal with complete REDUCE files that do not
 necessarily constitute complete programs.  The key bindings are
-provided in both REDUCE Edit and Run modes:
+provided in both REDUCE mode and REDUCE Run mode:
 
 @table @kbd
 @item C-c C-f
@@ -1694,19 +1712,6 @@ provided in both REDUCE Edit and Run modes:
 @findex reduce-input-file
 Read a file name from the minibuffer and input the file into a REDUCE
 process.  It asks whether you want the input echoed.
-
-@item C-c C-M-l
-@kindex C-c C-M-l
-@itemx M-x reduce-load-package
-@findex reduce-load-package
-Read a REDUCE package name from the minibuffer and load it into a
-REDUCE process.  The read process uses completion based on the file
-@code{package.map} in the REDUCE source code package directory
-specified by the option @code{reduce-packages-directory}, which
-should automatically be set correctly when REDUCE Run mode loads.
-Pressing the @key{TAB} key should list the packages available, from
-which you can select in the usual way, such as by clicking on a
-package name with the mouse.
 
 @item C-c C-M-c
 @kindex C-c C-M-c
@@ -1736,7 +1741,9 @@ in particular.
 * Groups and blocks highlighting::  Delimiter highlighting
 * Major mode menu::             Major mode menu
 * Version::                     REDUCE IDE version information
-* Special function keys::       Linefeed, Meta-TAB, etc.
+* View::                        REDUCE View mode
+* Dired::                       Dired support
+* Experimental extras::         Experimental optional extra functionality
 @end menu
 
 @c -------------------------------------------------------------------
@@ -1830,9 +1837,8 @@ menu bar and immediately below the ``REDUCE'' menu on the pop-up menu.
 
 @c -------------------------------------------------------------------
 
-@node Version, Special function keys, Major mode menu, Miscellaneous
+@node Version, View, Major mode menu, Miscellaneous
 @section REDUCE IDE version information
-@cindex REDUCE IDE version information
 @cindex Version information
 @cindex Information about version
 
@@ -1845,22 +1851,74 @@ the @code{*Messages*} buffer).
 
 @c -------------------------------------------------------------------
 
-@node Special function keys,  , Version, Miscellaneous
-@section Special function keys
-@cindex Special function keys
-@cindex Function keys
-@cindex Keys, special function
-@cindex TAB
-@kindex TAB
-@cindex Meta-TAB
-@kindex Meta-TAB
+@node View, Dired, Version, Miscellaneous
+@section REDUCE View mode
+@cindex View mode
 
-The standard key to complete a symbol is @kbd{M-@key{TAB}}, but
-Microsoft Windows and other window managers use this key combination
-(usually referred to as @code{Alt + Tab}) to switch between open apps.
-However, @key{TAB} can always be accessed like any other ASCII control
-character as @kbd{C-i}, so @kbd{M-@key{TAB}} can always be accessed as
-@kbd{C-M-i}.
+As a convenience, REDUCE IDE provides REDUCE View mode, which is a
+major mode that is just REDUCE major mode plus View minor mode.  It is
+used by default for @file{.rlg} files.
+
+@table @kbd
+@item M-x reduce-view-mode
+@findex reduce-view-mode
+Enable REDUCE View mode, a major mode for viewing REDUCE source code
+but not editing it.
+
+When REDUCE View mode is enabled, commands that do not change the
+buffer contents are available as usual.  Kill commands save text but
+do not delete it from the buffer.  Most other commands beep and tell
+the user that the buffer is read-only.  @ref{View Mode,,, emacs, The
+Emacs Editor}.
+@end table
+
+@c -------------------------------------------------------------------
+
+@node Dired, Experimental extras, View, Miscellaneous
+@section Dired support
+@cindex Dired support
+
+Load the library @code{reduce-dired} to provide the command
+@code{dired-do-reduce-run-file} in a Dired buffer, to run the current
+file as a REDUCE program in a new process buffer.  It queries the user
+whether to echo the file contents, starts a new REDUCE process named
+from the filename, and inputs the file.  It is bound by default to the
+keys @kbd{r} and @kbd{C-c C-M-f} (the latter being the default binding
+for @code{reduce-run-file}).
+
+To automate loading this library, add
+
+@lisp
+(with-eval-after-load 'dired (require 'reduce-dired))
+@end lisp
+
+@noindent
+to your @file{.emacs} file.
+
+@c -------------------------------------------------------------------
+
+@node Experimental extras, , Dired, Miscellaneous
+@section Experimental optional extra functionality
+@cindex Experimental optional extra functionality
+@cindex Extra functionality
+
+The library @code{reduce-extra} provides experimental optional extra
+functionality that may or may not be fully integrated into some later
+version of REDUCE IDE.  This library is loaded automatically via
+@code{reduce-mode-load-hook}.
+
+The minor mode @code{reduce-word-mode} causes Emacs to regard a REDUCE
+identifier or number as a ``word''; @xref{Words,,, emacs, The Emacs
+Editor}.  When on, it displays the ``lighter'' @code{!} in the mode
+line.  Currently, it is turned on automatically by default via
+@code{reduce-mode-hook}.
+
+The command @code{reduce-mark-block-or-group} selects the block or
+group beginning or ending at point or the location of the mouse
+pointer.  It is bound to @kbd{C-S-<mouse-1>} and @kbd{C-c <space>}.
+The aim is to provide the same functionality as is provided by
+double-clicking the mouse on a bracket (but I can't work out how to
+bind it to double-click).
 
 @c ===================================================================
 

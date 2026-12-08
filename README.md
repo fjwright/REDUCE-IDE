@@ -53,7 +53,6 @@ Optional:
 * Revise `reduce-etags-regexps` default value to avoid spurious tags.
 * Bind `<return>` as well as `RET` in `reduce-run-mode-map`, and bind `C-<return>` and `C-RET` to plain `newline` to produce multi-line input without sending intermediate lines to REDUCE.
 * Define new faces `reduce-error`, `reduce-warning` and `reduce-trace` to highlight errors, warnings and tracing in REDUCE Run mode.  The faces `reduce-warning` and `reduce-trace` inherit from the faces `warning` and `success` respectively.  Correct highlighting of tracing in CSL REDUCE and add highlighting of tracing in PSL REDUCE.  (This probably needs further revision.)
-* Declare `reduce-mode-load-hook` and `reduce-run-load-hook` obsolete; use `with-eval-after-load` instead.
 * New file `reduce-dired.el`; load it to provide commands in a Dired buffer to run the current file as a REDUCE program.  This is best automated by including `(with-eval-after-load 'dired (require 'reduce-dired))` in your .emacs file.
 * Wait for a REDUCE prompt in increments of 0.1s instead of 1s.
 * Define a new face `reduce-header`, which inherits from the face `bold`.  Use it to format the REDUCE header distinctively.  Also, make it read-only and throw a user error (instead of entering it as new input) if you type RET with point in the header.
