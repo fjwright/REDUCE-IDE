@@ -1,6 +1,6 @@
 (1
  (reduce-ide
-  . [(1 15 -2) ((emacs (30)))
+  . [(1 15) ((emacs (30)))
      ;; See function `version-to-list':
      ;; git = -4, alpha = -3, beta = -2, pre = -1
      "REDUCE Integrated Development Environment" tar

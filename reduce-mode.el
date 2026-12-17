@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-08 17:22:45 franc>
+;; Time-stamp: <2026-12-08 17:46:35 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15
 ;; Package-Requires: (cl-lib)
@@ -335,7 +335,7 @@ off in each buffer independently using the command
 
 ;; Run:
 
-(defcustom reduce-run-autoload nil
+(defcustom reduce-run-autoload t
   "Whether to autoload REDUCE Run mode.
 Loading it is necessary only if you plan to run REDUCE within REDUCE
 IDE.  If the value is non-nil then load REDUCE Run mode after

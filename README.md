@@ -41,6 +41,7 @@ Optional:
 
 ## To Do ##
 
+* Support listproc like procedure.
 * Check relation between standard and REDUCE mode key bindings.
 * Check switch-to-reduce and related commands.
 * Resolve REDUCE Run mode fontification clash with Comint mode.
@@ -57,12 +58,11 @@ Optional:
 * Wait for a REDUCE prompt in increments of 0.1s instead of 1s.
 * Define a new face `reduce-header`, which inherits from the face `bold`.  Use it to format the REDUCE header distinctively.  Also, make it read-only and throw a user error (instead of entering it as new input) if you type RET with point in the header.
 * New mode, REDUCE View mode, which is just REDUCE major mode plus View minor mode, used by default for `.rlg` files.
-* Revise completion in both Edit and Run modes to work better and use standard Emacs facilities.
-* Rationalise completion and abbrev support in both Edit and Run modes:
+* Revise completion and abbrev support in both Edit and Run modes to work better and use standard Emacs facilities.
   * Move non-completions into a new shared abbrevs table and enable abbrev-mode by default; to turn it off, customize `reduce-mode-hook` and/or `reduce-run-mode-hook` to remove `abbrev-mode`.
   * **Incompatible change:** Replace `reduce-completion-alist` with `reduce-completion-list`, since completions are now just strings.
 * Improve `reduce-insert-block` and `reduce-insert-group`.
-* Remove the facility to load just the Run mode menu into REDUCE mode, which didn't really work; either load all of `reduce-run` or don't!  Hence, all non-nil values of `reduce-run-autoload` are now equivalent.
+* Remove the facility to load just the Run mode menu into REDUCE mode, which didn't really work; either load all or none of `reduce-run`.  Hence, all non-nil values of `reduce-run-autoload` are now equivalent.
 
 <!-- Local Variables: -->
 <!-- fill-column: 1000 -->
