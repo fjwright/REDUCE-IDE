@@ -2,7 +2,7 @@
 @c %**start of header
 @settitle GNU Emacs REDUCE Integrated Development Environment
 @c Manual last updated:
-@set UPDATED Time-stamp: <2026-12-08 17:13:57 franc>
+@set UPDATED Time-stamp: <2026-12-18 16:54:37 franc>
 @c Software version:
 @set VERSION 1.15
 @afourpaper
@@ -70,8 +70,7 @@ Manual last updated @value{UPDATED}
 
 @c ===================================================================
 
-@ifnottex
-@node Top, Introduction, (dir), (dir)
+@node Top
 @top REDUCE Integrated Development Environment
 
 @display
@@ -80,7 +79,6 @@ GNU Emacs major modes for editing and running REDUCE source code
 @uref{https://sites.google.com/site/fjwcentaur, Francis J. Wright}
 Manual last updated @value{UPDATED}
 @end display
-@end ifnottex
 
 @menu
 * Introduction::        What is REDUCE IDE?
