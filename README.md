@@ -4,7 +4,7 @@
 
 ### [Francis Wright](https://sites.google.com/site/fjwcentaur) ###
 
-Version 1.15, December 2026
+Version 1.15.1, December 2026
 
 REDUCE IDE is a package that provides an Integrated Development Environment for the [REDUCE computer algebra system](https://reduce-algebra.sourceforge.io/) within the GNU Emacs editor.  Its two major components are Emacs Lisp libraries that provide major modes for editing REDUCE source code and running a *command-line version* of REDUCE in an Emacs window.  It assumes that Emacs is running under a GUI such as Microsoft Windows or the X Window System, and displays Unicode character sets correctly.  REDUCE IDE does not include REDUCE, which is available separately from [SourceForge](https://sourceforge.net/projects/reduce-algebra/).  You don't need to install REDUCE in order to edit REDUCE source code using REDUCE IDE, but if you want to run REDUCE in REDUCE IDE then you do need to install REDUCE.
 
@@ -42,6 +42,7 @@ Optional:
 ## To Do ##
 
 * Support listproc like procedure.
+* Better completion; maybe use TAGS for the REDUCE source?
 * Check relation between standard and REDUCE mode key bindings.
 * Check switch-to-reduce and related commands.
 * Resolve REDUCE Run mode fontification clash with Comint mode.
@@ -49,20 +50,9 @@ Optional:
 * Version 2 (maybe): use treesitter for parsing.
 * Make double-click select a group or block, as for brackets.
 
-## Main Updates since REDUCE IDE 1.14 ##
+## Main Updates since REDUCE IDE 1.15 ##
 
-* Revise `reduce-etags-regexps` default value to avoid spurious tags.
-* Bind `<return>` as well as `RET` in `reduce-run-mode-map`, and bind `C-<return>` and `C-RET` to plain `newline` to produce multi-line input without sending intermediate lines to REDUCE.
-* Define new faces `reduce-error`, `reduce-warning` and `reduce-trace` to highlight errors, warnings and tracing in REDUCE Run mode.  The faces `reduce-warning` and `reduce-trace` inherit from the faces `warning` and `success` respectively.  Correct highlighting of tracing in CSL REDUCE and add highlighting of tracing in PSL REDUCE.  (This probably needs further revision.)
-* New file `reduce-dired.el`; load it to provide commands in a Dired buffer to run the current file as a REDUCE program.  This is best automated by including `(with-eval-after-load 'dired (require 'reduce-dired))` in your .emacs file.
-* Wait for a REDUCE prompt in increments of 0.1s instead of 1s.
-* Define a new face `reduce-header`, which inherits from the face `bold`.  Use it to format the REDUCE header distinctively.  Also, make it read-only and throw a user error (instead of entering it as new input) if you type RET with point in the header.
-* New mode, REDUCE View mode, which is just REDUCE major mode plus View minor mode, used by default for `.rlg` files.
-* Revise completion and abbrev support in both Edit and Run modes to work better and use standard Emacs facilities.
-  * Move non-completions into a new shared abbrevs table and enable abbrev-mode by default; to turn it off, customize `reduce-mode-hook` and/or `reduce-run-mode-hook` to remove `abbrev-mode`.
-  * **Incompatible change:** Replace `reduce-completion-alist` with `reduce-completion-list`, since completions are now just strings.
-* Improve `reduce-insert-block` and `reduce-insert-group`.
-* Remove the facility to load just the Run mode menu into REDUCE mode, which didn't really work; either load all or none of `reduce-run`.  Hence, all non-nil values of `reduce-run-autoload` are now equivalent.
+* Fix support for `on demo` in an input file.
 
 <!-- Local Variables: -->
 <!-- fill-column: 1000 -->

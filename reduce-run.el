@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-12-18 17:35:55 franc>
+;; Time-stamp: <2026-12-18 17:56:21 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -595,7 +595,7 @@ buffer and return “root”."
 
 (defconst reduce-run-send-raw-input-regexp
   (concat
-   "\\(?:[[:digit:]][:*]\\|[;$]\\)\\s-*" ; no input or already terminated
+   "\\(?:^\\|[[:digit:]][:*]\\|[;$]\\)\\s-*" ; no input or already terminated
    "\\|"
    "\\?.*"                              ; user query
    "\\|"
@@ -606,11 +606,12 @@ That is, do not add a terminator.")
 
 (defun reduce-run-send-input ()
   "Send input to REDUCE.
-Provided REDUCE is running, the cursor is at the end of the
-buffer, there is non-blank input (to support “on demo”) and there
-is no final terminator or ‘?’ in the current line then add a
-final ‘;’.  Then call ‘comint-send-input’.
-\\<reduce-run-mode-map>Note that ‘\\[comint-send-input]’ calls ‘comint-send-input’ directly."
+Provided REDUCE is running, the cursor is on the last line of the
+buffer, there is non-blank input (to support “on demo”) and there is no
+final terminator, no ‘?’ and no break prompt in the current line then
+add a final ‘;’.  Then call ‘comint-send-input’.
+\\<reduce-run-mode-map>Note that ‘\\[comint-send-input]’ calls
+‘comint-send-input’ directly."
   (interactive)
   (end-of-line)
   (if (and (get-buffer-process (current-buffer))
