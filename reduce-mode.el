@@ -1,12 +1,12 @@
 ;;; reduce-mode.el --- Major mode to edit REDUCE computer-algebra code  -*- lexical-binding:t -*-
 
-;; Copyright (C) 1998-2001, 2012, 2017-2019, 2022-2026 Francis J. Wright
+;; Copyright (C) 1992-2026 Francis J. Wright
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-08 17:46:35 franc>
+;; Time-stamp: <2026-12-18 17:35:59 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
-;; Package-Version: 1.15
+;; Package-Version: 1.15.1
 ;; Package-Requires: (cl-lib)
 
 ;; This file is part of REDUCE IDE.
@@ -85,7 +85,9 @@ exclamation mark in input.")
 Precisely, a single white space (including newline), or a single
 %- or /**/-comment.")
 
-;; Customizable user options:
+;;; *************************
+;;; Customizable user options
+;;; *************************
 
 ;;;###autoload
 (defgroup reduce nil
@@ -353,9 +355,9 @@ IDE.  If the value is non-nil then load REDUCE Run mode after
 
 
 
-;;;; **********************
-;;;; Keyboard and menu maps
-;;;; **********************
+;;; **********************
+;;; Keyboard and menu maps
+;;; **********************
 
 ;; The key sequences C-c followed by a control character or digit are
 ;; reserved for major modes, but do not bind C-c C-g (cancel) or C-c
@@ -495,9 +497,9 @@ IDE.  If the value is non-nil then load REDUCE Run mode after
 
 
 
-;;;; ************************
-;;;; Syntax and abbrev tables
-;;;; ************************
+;;; ************************
+;;; Syntax and abbrev tables
+;;; ************************
 
 (defvar reduce-mode-syntax-table
   (let ((table (make-syntax-table)))
@@ -535,12 +537,13 @@ IDE.  If the value is non-nil then load REDUCE Run mode after
 
 
 
-;;;; *****************
-;;;; REDUCE major mode
-;;;; *****************
+;;; *****************
+;;; REDUCE major mode
+;;; *****************
 
 (declare-function reduce-font-lock-mode "reduce-font-lock" ())
 (declare-function reduce-show-delim-mode "reduce-delim" ())
+
 (defvar imenu-create-index-function)    ; defined in ‘imenu.el’
 (defvar comment-column)                 ; defined in ‘newcomment.el’
 
@@ -670,9 +673,9 @@ REDUCE major mode (‘reduce-mode’) plus View minor mode (‘view-mode’).
 
 
 
-;;;; ************************
-;;;; Parse comment statements
-;;;; ************************
+;;; ************************
+;;; Parse comment statements
+;;; ************************
 
 ;; Created: October 2022
 
@@ -776,9 +779,9 @@ the end of that comment statement."
 
 
 
-;;;; **************************************************************
-;;;; Search for syntactic elements ignoring comments, strings, etc.
-;;;; **************************************************************
+;;; **************************************************************
+;;; Search for syntactic elements ignoring comments, strings, etc.
+;;; **************************************************************
 
 (defun reduce--re-search-forward (regexp &optional MOVE)
   "Syntactic search forwards for REGEXP.
@@ -848,9 +851,9 @@ Return t if match found, nil otherwise."
 
 
 
-;;;; ******************************************
-;;;; Skip comments and white space of all types
-;;;; ******************************************
+;;; ******************************************
+;;; Skip comments and white space of all types
+;;; ******************************************
 
 (defun reduce--skip-comments-forward ()
   "Move forwards across comments and white space of all types."
@@ -872,9 +875,9 @@ Return t if match found, nil otherwise."
 
 
 
-;;;; ***********
-;;;; Indentation
-;;;; ***********
+;;; ***********
+;;; Indentation
+;;; ***********
 
 ;; This section updated 13 October 2022, but needs a lot more work!
 
@@ -1290,9 +1293,9 @@ Strip trailing white space from lines unless NOSTRIP is non-nil."
     (set-marker save-point nil))
   (message "Indenting … done"))
 
-;;;; ******************************************************
-;;;; Support for automatic re-indentation of specific lines
-;;;; ******************************************************
+;;; ******************************************************
+;;; Support for automatic re-indentation of specific lines
+;;; ******************************************************
 
 (defvar-local reduce--auto-indent-idle-timer nil
   "Timer to maybe auto-indent the current line, or nil.")
@@ -1322,9 +1325,9 @@ Re-indent if the text just typed matches ‘reduce-auto-indent-regexp’."
 
 
 
-;;;; ******************************
-;;;; Operations based on procedures
-;;;; ******************************
+;;; ******************************
+;;; Operations based on procedures
+;;; ******************************
 
 ;; This section updated 27 September 2022.
 
@@ -1448,9 +1451,9 @@ fails, report a user error."
 
 
 
-;;;; ******************************
-;;;; Operations based on statements
-;;;; ******************************
+;;; ******************************
+;;; Operations based on statements
+;;; ******************************
 
 ;; This section updated September 2022.
 ;; It now handles /*…*/ comments.
@@ -1625,9 +1628,9 @@ argument minus (-) is equivalent to -1."
 
 
 
-;;;; **********************
-;;;; Move by block or group
-;;;; **********************
+;;; **********************
+;;; Move by block or group
+;;; **********************
 
 ;; This section updated September 2022.
 
@@ -1810,9 +1813,9 @@ Return t if successful; otherwise return nil."
 
 
 
-;;;; ****************************
-;;;; Balanced expressions (sexps)
-;;;; ****************************
+;;; ****************************
+;;; Balanced expressions (sexps)
+;;; ****************************
 
 (defun reduce-forward-sexp ()
   "Move forwards across one balanced expression (sexp).
@@ -1899,9 +1902,9 @@ If unable to kill a balanced expression, throw a user error."
 
 
 
-;;;; ********
-;;;; Comments
-;;;; ********
+;;; ********
+;;; Comments
+;;; ********
 
 (defun reduce-comment-region (beg end arg)
   "Comment/uncomment every line in region, from BEG to END.
@@ -2019,9 +2022,9 @@ justify as well."
 
 
 
-;;;; *******************
-;;;; Structure templates
-;;;; *******************
+;;; *******************
+;;; Structure templates
+;;; *******************
 
 (defun reduce-insert-if-then (&optional else)
   "Insert ‘if … then’; if ELSE then include ‘else’.
@@ -2137,9 +2140,9 @@ insertion point inside the structure.  If NOSPLIT is non-nil then put
 
 
 
-;;;; **********************
-;;;; Match group delimiters
-;;;; **********************
+;;; **********************
+;;; Match group delimiters
+;;; **********************
 
 (defvar blink-matching-paren)           ; defined in ‘simple.el’
 (defvar blink-matching-paren-distance)  ; defined in ‘simple.el’
@@ -2193,9 +2196,9 @@ insertion point inside the structure.  If NOSPLIT is non-nil then put
 
 
 
-;;;; *****************
-;;;; Reposition window
-;;;; *****************
+;;; *****************
+;;; Reposition window
+;;; *****************
 
 ;; This section updated January 2023.
 
@@ -2241,9 +2244,9 @@ error."
 
 
 
-;;;; *******************
-;;;; Completion at point
-;;;; *******************
+;;; *******************
+;;; Completion at point
+;;; *******************
 
 (defun reduce-completion-at-point ()
   "Complete the text immediately preceding point.
@@ -2259,9 +2262,9 @@ This function is assigned to ‘completion-at-point-functions’ in
 
 
 
-;;;; *******************************************
-;;;; Display current procedure name in mode line
-;;;; *******************************************
+;;; *******************************************
+;;; Display current procedure name in mode line
+;;; *******************************************
 
 ;; This code is based loosely on ‘which-funcion-mode’ but does not use
 ;; any of its functionality.
@@ -2376,9 +2379,9 @@ But don't jump out of the current procedure!"
 
 
 
-;;;; *****
-;;;; Imenu
-;;;; *****
+;;; *****
+;;; Imenu
+;;; *****
 
 (defun reduce--imenu-add-menubar-index (&optional redraw)
   "Add Imenu to menubar; if REDRAW force update."
@@ -2493,9 +2496,9 @@ Run by the hook ‘buffer-list-update-hook’."
 
 
 
-;;;; *******
-;;;; Tagging
-;;;; *******
+;;; *******
+;;; Tagging
+;;; *******
 
 (defcustom reduce-etags-directory invocation-directory
   "Directory containing the etags program, or nil if it is in path.
@@ -2631,9 +2634,7 @@ assumed to be bound locally in the caller."
                 files))))
     (nconc result (nreverse files))))
 
-;;;; **********************************************************************
-
-;;; Load Hook
+;;; **********************************************************************
 
 (provide 'reduce-mode)
 

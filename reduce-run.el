@@ -1,10 +1,10 @@
 ;;; reduce-run.el --- Run the REDUCE computer-algebra system in a buffer  -*- lexical-binding:t -*-
 
-;; Copyright (C) 1998-2001, 2012, 2017-2019, 2022-2026 Francis J. Wright
+;; Copyright (C) 1998-2026 Francis J. Wright
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-12-06 17:42:45 franc>
+;; Time-stamp: <2026-12-18 17:35:55 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -58,14 +58,9 @@
 
 (eval-when-compile (require 'cl-lib))
 
+;;; *************************
 ;;; Customizable user options
-;;; =========================
-
-(define-obsolete-variable-alias
-  'reduce-run-installation-directory 'reduce-root-dir-file-name "1.12"
-  "But note that ‘reduce-root-dir-file-name’ has slightly different
-semantics.  It is a directory file name and so should *not* end with a
-directory separator.")
+;;; *************************
 
 (defun reduce-run--validate-root-dir (widget)
   "Ensure that WIDGET is an accessible absolute directory file name.
@@ -264,8 +259,9 @@ mode such as keybindings, or load extensions."
 
 
 
-;;;; Keyboard and menu maps
-;;;; ======================
+;;; **********************
+;;; Keyboard and menu maps
+;;; **********************
 
 (defconst reduce--common-run-menu-items
   '(["Run File…" reduce-run-file
@@ -358,16 +354,17 @@ mode such as keybindings, or load extensions."
 
 
 
-;;; Functions to run REDUCE in a buffer
-;;; ===================================
+;;; *********************
+;;; REDUCE Run major mode
+;;; *********************
+
+(declare-function reduce-font-lock--run-mode "reduce-font-lock" ())
+(declare-function reduce-show-delim-mode "reduce-delim" ())
 
 (defvar reduce-run--buffer-alist nil
   "This variable holds an alist of REDUCE process buffers (RPBs).
 It is used to name new RPBs appropriately and decide where to
 send REDUCE input.")
-
-(declare-function reduce-font-lock--run-mode "reduce-font-lock" ())
-(declare-function reduce-show-delim-mode "reduce-delim" ())
 
 (define-derived-mode reduce-run-mode comint-mode "REDUCE Run"
   "Major mode for interacting with a REDUCE process – part of REDUCE IDE.
@@ -624,8 +621,9 @@ final ‘;’.  Then call ‘comint-send-input’.
 
 
 
-;;; Functions to send code to REDUCE running in a buffer
-;;; ====================================================
+;;; ********************
+;;; Send input to REDUCE
+;;; ********************
 
 (defun reduce-run--send-string (string)
   "Send STRING to the current REDUCE process.
@@ -883,8 +881,9 @@ The user chooses whether to echo file input."
 
 
 
-;;; Support for loading REDUCE packages
-;;; ===================================
+;;; ********************
+;;; Load REDUCE packages
+;;; ********************
 
 (defvar-local reduce-run--package-completion-alist nil
   "Alist of REDUCE packages used for completion by ‘reduce-load-package’.
@@ -957,8 +956,9 @@ using the (buffer-local) value of ‘reduce--package-root-dir-file-name’."
 
 
 
-;;; Functions to run a REDUCE file or buffer in a new process buffer
-;;; ================================================================
+;;; ********************************************
+;;; Run a file or buffer in a new REDUCE process
+;;; ********************************************
 ;;; (essentially as requested by Raffaele Vitolo)
 
 ;;;###autoload
@@ -1002,8 +1002,9 @@ input INPUT."
 
 
 
+;;; *******************
 ;;; Ancillary functions
-;;; ===================
+;;; *******************
 
 (defun reduce-run--send-bye (proc)
   "Send PROC the string \"bye;\"."
@@ -1040,54 +1041,10 @@ Also remove the buffer from ‘reduce-run--buffer-alist’."
             ))))
       (process-list)))
 
-
-;;; Do the user's customisation…
-;;; ============================
+;;; **********************************************************************
 
 (provide 'reduce-run)
 
 (run-hooks 'reduce-run-load-hook)
-
-;; Temporary backward compatibility code run at load time:
-
-(defun reduce-run--args-to-list (cmd)
-  "Break CMD into a list of program and arguments.
-The program path-name *may* include spaces.
-This ignores quotes and escapes and so will fail if you have an
-argument with whitespace, as in cmd = \"-ab +c -x \='you lose\='\"."
-  (let ((dir (file-name-directory cmd)))
-    (cond (dir
-           (setq cmd (reduce-run--args-to-list-1
-                      (file-name-nondirectory cmd)))
-           (cons (concat dir (car cmd)) (cdr cmd)))
-          (t (reduce-run--args-to-list-1 cmd)))))
-
-(defun reduce-run--args-to-list-1 (cmd)
-  "Break CMD into a list of program and arguments recursively.
-The program path-name *must not* include spaces.
-This ignores quotes and escapes and so will fail if you have an
-argument with whitespace, as in cmd = \"-ab +c -x \='you lose\='\"."
-  (let ((where (string-match "[ \t]" cmd)))
-    (cond ((null where) (list cmd))
-          ((/= where 0)
-           (cons (substring cmd 0 where)
-                 (reduce-run--args-to-list-1
-                  (substring cmd (1+ where)))))
-          (t (let ((pos (string-match "[^ \t]" cmd)))
-               (unless (null pos)
-                 (reduce-run--args-to-list-1
-                  (substring cmd pos))))))))
-
-(when (stringp (cdar reduce-run-commands))
-  ;; Update ‘reduce-run-commands’ to new structure.
-  (setq reduce-run-commands
-        (mapcar
-         #'(lambda (x)
-             (cons (car x) (cons nil (reduce-run--args-to-list (cdr x)))))
-         reduce-run-commands))
-  (put 'reduce-run-commands 'customized-value reduce-run-commands)
-  (when (y-or-n-p "Option ‘reduce-run-commands’ updated to new structure.  \
-Please check, edit and/or save it for future sessions.  Do it now?")
-    (customize-option 'reduce-run-commands)))
 
 ;;; reduce-run.el ends here
