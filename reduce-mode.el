@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-18 17:35:59 franc>
+;; Time-stamp: <2026-12-19 16:59:15 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15.1
 ;; Package-Requires: (cl-lib)
@@ -571,7 +571,7 @@ Structure template commands are provided to insert and indent
 if-then (‘\\[reduce-insert-if-then]’), block (‘\\[reduce-insert-block]’) and group (‘\\[reduce-insert-group]’) constructs,
 the latter optionally on a single line.
 
-The command ‘\\[reduce-complete-symbol]’ performs REDUCE
+The command ‘\\[completion-at-point]’ performs REDUCE
 keyword/phrase/structure completion.
 
 Text highlighting is supported via the command ‘font-lock-mode’, and
@@ -2248,6 +2248,15 @@ error."
 ;;; Completion at point
 ;;; *******************
 
+(defvar reduce--completions
+  (sort
+   (append reduce-completion-list
+           (with-temp-buffer
+             (insert-file-contents "reduce-completions.el")
+             (read (current-buffer)))))
+  "The full completion list, consisting of the list read from
+\"reduce-completions.el\" appended to `reduce-completion-list'.")
+
 (defun reduce-completion-at-point ()
   "Complete the text immediately preceding point.
 This function is assigned to ‘completion-at-point-functions’ in
@@ -2258,7 +2267,7 @@ This function is assigned to ‘completion-at-point-functions’ in
           (skip-syntax-backward "w_.(")
           (point))
         (point)
-        reduce-completion-list))
+        reduce--completions))
 
 
 
