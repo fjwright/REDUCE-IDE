@@ -5,3 +5,4 @@ reduce-ide*/
 reduce-ide.info
 reduce-ide.pdf
 reduce-packages
+reduce-completions.el

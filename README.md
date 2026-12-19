@@ -53,6 +53,8 @@ Optional:
 ## Main Updates since REDUCE IDE 1.15 ##
 
 * Fix support for `on demo` in an input file.
+* **EXPERIMENTAL:** Use the reserved identifiers listed in Appendix A of the REDUCE manual for completion, in addition to `reduce-completion-list`.
+* Make more relevant REDUCE mode key bindings, e.g. reduce-eval-last-statement, available in Run mode, for use on echoed file input.
 
 <!-- Local Variables: -->
 <!-- fill-column: 1000 -->

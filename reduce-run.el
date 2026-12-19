@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-12-18 17:56:21 franc>
+;; Time-stamp: <2026-12-19 17:35:05 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -289,6 +289,11 @@ mode such as keybindings, or load extensions."
   "C-RET" #'newline
   "C-c C-M-l" #'reduce-load-package
   ;; Commands also available in REDUCE mode:
+  "C-x C-e" #'reduce-eval-last-statement ; Emacs convention
+  "C-c C-M-e" #'reduce-eval-line
+  "C-M-x" #'reduce-eval-proc            ; Emacs convention
+  "C-c C-r" #'reduce-eval-region
+  "C-c C-z" #'switch-to-reduce
   "M-R" #'run-reduce
   "C-c C-M-f" #'reduce-run-file
   "C-c C-f" #'reduce-input-file
@@ -310,13 +315,13 @@ mode such as keybindings, or load extensions."
 ;; These commands augment REDUCE mode, so you can process REDUCE code
 ;; in file editing buffers:
 (define-keymap :keymap reduce-mode-map
+  "C-c C-M-b" #'reduce-run-buffer
+  ;; Commands also available in REDUCE Run mode:
   "C-x C-e" #'reduce-eval-last-statement ; Emacs convention
   "C-c C-M-e" #'reduce-eval-line
   "C-M-x" #'reduce-eval-proc            ; Emacs convention
   "C-c C-r" #'reduce-eval-region
-  "C-c C-M-b" #'reduce-run-buffer
   "C-c C-z" #'switch-to-reduce
-  ;; Commands also available in REDUCE Run mode:
   "M-R" #'run-reduce
   "C-c C-M-f" #'reduce-run-file
   "C-c C-f" #'reduce-input-file
@@ -390,15 +395,18 @@ Prefixing the ‘reduce-eval-’ commands with a ‘\\[universal-argument]’
 also switches to the selected REDUCE process buffer window.
 
 Commands:
- • Return after the end of the process' output sends the text from the
+ • Return after the end of the process output sends the text from the
    end of process to point.
- • Return before the end of the process' output copies the statement
-   ending at point to the end of the process' output, and sends it.
+ • Return before the end of the process output copies the statement
+   ending at point to the end of the process output, and sends it.
  • Delete converts tabs to spaces as it moves back.
  • ‘\\[reduce-indent-line]’ indents for REDUCE; with argument,
    shifts rest of expression rigidly with the current line.
  • ‘\\[reduce-indent-procedure]’ does ‘reduce-indent-line’ on each
    line starting within following expression.
+ • ‘\\[completion-at-point]’ performs REDUCE keyword/phrase/structure
+   completion.
+
 Paragraphs are separated only by blank lines.  Percent signs start comments.
 If you accidentally suspend your process, use ‘\\[comint-continue-subjob]’
 to continue it.
