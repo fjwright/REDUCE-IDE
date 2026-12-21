@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-19 16:59:15 franc>
+;; Time-stamp: <2026-12-20 18:13:05 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15.1
 ;; Package-Requires: (cl-lib)
@@ -64,7 +64,7 @@
     (save-excursion (lm-header "package-version")))
   "Version information for REDUCE IDE.")
 
-;; The following two constants are also used in reduce-font-lock.el.
+;; The following constants are also used in `reduce-font-lock.el'.
 
 (defconst reduce-identifier-regexp
   "\\(?:[[:alpha:]]\\|!.\\)\
@@ -84,6 +84,10 @@ exclamation mark in input.")
   "Regexp that matches a white space or comment.
 Precisely, a single white space (including newline), or a single
 %- or /**/-comment.")
+
+(defconst reduce--proc-kwd-regexp
+  "\\_<\\(?:list\\|matrix\\)?proc\\(?:edure\\)?\\_>"
+  "Regexp that matches “procedure”, “listproc” or “matrixproc”.")
 
 ;;; *************************
 ;;; Customizable user options
@@ -525,10 +529,12 @@ IDE.  If the value is non-nil then load REDUCE Run mode after
 (define-abbrev-table 'reduce-mode-abbrev-table
   '(;;(ABBREVNAME EXPANSION [HOOK] [PROPS...])
     ("ap" "algebraic procedure" nil :system t)
-    ("beg" "begin scalar\nend" (lambda() (backward-char 4)) :system t)
-    ("grp" "<< >>" (lambda() (backward-char 3)) :system t)
+    ("bd" "begin scalar\nend" (lambda() (backward-char 4)) :system t)
+    ("gp" "<< >>" (lambda() (backward-char 3)) :system t)
     ("ift" "if then" (lambda() (backward-char 5)) :system t)
     ("ife" "if then else" (lambda() (backward-char 10)) :system t)
+    ("lp" "listproc" nil :system t)
+    ("mp" "matrixproc" nil :system t)
     ("st" "such that" nil :system t)
     ("sp" "symbolic procedure" nil :system t)
     ("sop" "symbolic operator" nil :system t)
@@ -938,9 +944,12 @@ any type of comment."
       (forward-line -1)
       (current-indentation)))))
 
+(defconst reduce--looking-at-procedure-regexp
+  (concat "[a-z \t\f\n]*" reduce--proc-kwd-regexp))
+
 (defsubst reduce--looking-at-procedure ()
   "Return t if text after point matches the start of a procedure."
-  (looking-at "[a-z \t\f\n]*\\_<procedure\\_>"))
+  (looking-at reduce--looking-at-procedure-regexp))
 
 (defun reduce--calculate-indent-proc ()
   "Return non-nil if point in or above procedure header or below body.
@@ -1199,9 +1208,10 @@ to previous statement or element unless it is the first element."
               (and open
                    (looking-at
                     ;; … procedure, begin, <<, label
-                    ".*\\<procedure\\>\
-\\|\\<begin\\>\\|<<\
-\\|\\w+[ \t]*:[^=]"))                           ; ???
+                    (concat ".*"
+                            reduce--proc-kwd-regexp
+                            "\\|\\<begin\\>\\|<<\
+\\|\\w+[ \t]*:[^=]")))                           ; ???
               (looking-at "\\w+[ \t]*:[^=]"))   ; label
           (+ (current-indentation) reduce-indentation)
         (current-indentation)))))
@@ -1330,10 +1340,6 @@ Re-indent if the text just typed matches ‘reduce-auto-indent-regexp’."
 ;;; ******************************
 
 ;; This section updated 27 September 2022.
-
-(defconst reduce--proc-kwd-regexp
-  "\\_<\\(?:\\(?:matrix\\|list\\)?proc\\(?:edure\\)?\\)\\_>"
-  "Regexp that matches “procedure”, “matrixproc” or “listproc”.")
 
 (defun reduce-forward-procedure (arg)
   "Move forwards to the end of the procedure ending after point.
@@ -2426,7 +2432,8 @@ It creates the submenu MENU-TITLE specified by SUB-ALIST."
         (ops-vars-regex (concat "\\(" reduce-identifier-regexp "\\)\\|[\;$]"))
         alist ops-alist vars-alist)
     (while (reduce--re-search-forward
-            "\\_<\\(?:\\(procedure\\)\\|\\(operator\\)\\|global\\|fluid\\)\\_>")
+            (concat reduce--proc-kwd-regexp "\\|"
+                    "\\_<\\(?:\\(operator\\|global\\|fluid\\)\\_>"))
       (cond ((match-beginning 1)        ; procedure found
              (when (re-search-forward proc-regex nil t)
                (setq alist

@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: 6 June 2022 as a separate file (was part of reduce-mode.el)
-;; Time-stamp: <2026-12-05 16:39:28 franc>
+;; Time-stamp: <2026-12-20 17:58:04 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
 ;; This file is part of REDUCE IDE.
@@ -46,8 +46,10 @@
 
 ;;; Code:
 
-;; The two constants ‘reduce-identifier-regexp’ and
-;; ‘reduce-whitespace-regexp’ are defined in reduce-mode.el.
+;; The following constants are defined in `reduce-mode.el':
+;; `reduce-identifier-regexp'
+;; `reduce-whitespace-regexp'
+;; `reduce--proc-kwd-regexp'
 
 (eval-when-compile (require 'reduce-mode))
 
@@ -112,7 +114,7 @@ escaped character."
 
 (defconst reduce-font-lock--keyword-regexp
   (regexp-opt
-   '("procedure" "ws" "load_package"
+   '("procedure" "listproc" "matrixproc" "ws" "load_package"
      "begin" "end" "return" "go" "to" "goto"
      "if" "then" "else" "not" "or" "and"
      "eq" "neq" "member" "memq"
@@ -155,7 +157,7 @@ delimiters.")
     ;; procedure name ;
     ;; procedure name arg ;
     ;; procedure name ( arg1 , arg2 , ... ) ;
-    (,(concat "\\_<procedure\\_>"
+    (,(concat reduce--proc-kwd-regexp
               reduce-whitespace-regexp "+"
               "\\(" reduce-identifier-regexp "\\)"
               reduce-whitespace-regexp "*" "\(?")

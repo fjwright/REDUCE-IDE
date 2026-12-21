@@ -126,6 +126,20 @@ x := a + b;
 123; 123.456; 123e456; 123.456E789; 123.456e-78; 123.456e+78;
 123xzy; 123.456xyz; 123e456xyz; 123.456E789xyz; 123.456e-78xyz;
 
+procedure p(n,x);
+   sub(y=0,df(1/(y^2-2*x*y+1)^(1/2),y,n))
+      /(for i:=1:n product i);
+
+listproc normalize v;
+begin scalar n := sqrt for each vi in v sum vi^2;
+   return for each vi in v collect vi/n
+end;
+
+matrixproc SkewSym1 (w);
+mat((0, -w(3,1), w(2,1)),
+   (w(3,1), 0, -w(1,1)),
+   (-w(2,1), w(1,1), 0));
+
 %%% Recommended end-of-file marker...
 
 ;end;
