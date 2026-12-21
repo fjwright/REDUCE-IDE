@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-21 15:56:58 franc>
+;; Time-stamp: <2026-12-21 17:07:53 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15.1
 ;; Package-Requires: (cl-lib)
@@ -39,11 +39,6 @@
 (add-to-list 'auto-mode-alist '("\\.\\(?:red\\|tst\\)\\'" . reduce-mode))
 ;;;###autoload
 (add-to-list 'auto-mode-alist '("\\.rlg\\'" . reduce-view-mode))
-
-;; To turn on only REDUCE font-lock mode by default include
-;; (add-hook 'reduce-mode-hook 'turn-on-font-lock)
-;; or to turn on all supported font-lock modes by default include
-;; (global-font-lock-mode 1)
 
 ;;; To do:
 
@@ -1182,6 +1177,14 @@ The indentation depends only on *previous* non-blank line."
          ;; Otherwise continuing previous line, so …
          (t (+ previous-indentation reduce-indentation)))))))
 
+(defconst reduce--calculate-indent-prev1-regexp
+  (concat ".*"
+          reduce--proc-kwd-regexp
+          "\\|\\<begin\\>\\|<<\
+\\|\\w+[ \t]*:[^=]")
+  "Regexp to match … procedure, begin, <<, label.
+Used only in `reduce--calculate-indent-prev1'.")
+
 (defun reduce--calculate-indent-prev1 ()
   "Sub-function of ‘reduce--calculate-indent-prev’.
 If beginning new statement or continuing comma-separated sequence
@@ -1206,10 +1209,7 @@ to previous statement or element unless it is the first element."
               (and open
                    (looking-at
                     ;; … procedure, begin, <<, label
-                    (concat ".*"
-                            reduce--proc-kwd-regexp
-                            "\\|\\<begin\\>\\|<<\
-\\|\\w+[ \t]*:[^=]")))                           ; ???
+                    reduce--calculate-indent-prev1-regexp)) ; ???
               (looking-at "\\w+[ \t]*:[^=]"))   ; label
           (+ (current-indentation) reduce-indentation)
         (current-indentation)))))
@@ -1376,6 +1376,14 @@ next line."
 symbolic\\|lisp\\|inline\\|s?macro\\|expr\\)[ \t\n]+\\)"
   "Regexp to match a procedural type followed by white space.")
 
+(defconst reduce--backward-procedure-regexp-1
+  (concat reduce--proc-type-regexp "*" reduce--proc-kwd-regexp)
+  "Constant used only in `reduce-backward-procedure'.")
+
+(defconst reduce--backward-procedure-regexp-2
+  (concat reduce--proc-type-regexp "\\=")
+  "Constant used only in `reduce-backward-procedure'.")
+
 (defun reduce-backward-procedure (arg)
   "Move backwards to the start of the procedure starting before point.
 With positive ARG, do it ARG times.  If this fails, move
@@ -1388,10 +1396,9 @@ user error.  Skip to the start of any procedural types."
   ;; check point is not in a string or syntactic comment:
   (let ((case-fold-search t))
     (unless (reduce--in-string-or-comment-p)
-      (let ((start (point)) (tries 0) (max-tries 3)
-            (regexp (concat reduce--proc-type-regexp "*"
-                            reduce--proc-kwd-regexp)))
-        (while (and (< tries max-tries) (not (looking-at regexp)))
+      (let ((start (point)) (tries 0) (max-tries 3))
+        (while (and (< tries max-tries)
+                    (not (looking-at reduce--backward-procedure-regexp-1)))
           (skip-syntax-backward "-") (skip-syntax-backward "w")
           (setq tries (1+ tries)))
         (if (and (> tries 0) (< tries max-tries)) ; procedure header found?
@@ -1402,8 +1409,7 @@ user error.  Skip to the start of any procedural types."
                 (reduce--re-search-backward reduce--proc-kwd-regexp))
       (setq arg (1- arg)))
     ;; Skip any preceding procedural types:
-    (let ((regexp (concat reduce--proc-type-regexp "\\=")))
-      (while (re-search-backward regexp nil t)))
+    (while (re-search-backward reduce--backward-procedure-regexp-2 nil t))
     (unless (zerop arg)
       (user-error "Previous start of procedure not found"))))
 
@@ -2425,13 +2431,13 @@ A nested sub-alist element looks like this:
 
 It creates the submenu MENU-TITLE specified by SUB-ALIST."
   (let ((case-fold-search t)
+        (proc-kwd-regexp (concat "\\(" reduce--proc-kwd-regexp "\\)\\|\
+\\_<\\(?:\\(operator\\)\\|global\\|fluid\\)\\_>"))
         (proc-regex (concat "\\=" reduce--whitespace-regexp
                             "+\\(" reduce--identifier-regexp "\\)"))
         (ops-vars-regex (concat "\\(" reduce--identifier-regexp "\\)\\|[\;$]"))
         alist ops-alist vars-alist)
-    (while (reduce--re-search-forward
-            (concat "\\(" reduce--proc-kwd-regexp "\\)\\|\
-\\_<\\(?:\\(operator\\)\\|global\\|fluid\\)\\_>"))
+    (while (reduce--re-search-forward proc-kwd-regexp)
       (cond ((match-beginning 1)        ; procedure found
              (when (re-search-forward proc-regex nil t)
                (setq alist

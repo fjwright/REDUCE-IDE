@@ -41,7 +41,6 @@ Optional:
 
 ## To Do ##
 
-* More efficient handling of constants storing regexps.
 * Better support for common key bindings.
 * Better support for TAGS files.
 * Better completion; maybe use TAGS for the REDUCE source?
