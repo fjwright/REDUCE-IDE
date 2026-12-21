@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: 6 June 2022 as a separate file (was part of reduce-mode.el)
-;; Time-stamp: <2026-12-20 17:58:04 franc>
+;; Time-stamp: <2026-12-21 15:53:35 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
 ;; This file is part of REDUCE IDE.
@@ -47,8 +47,8 @@
 ;;; Code:
 
 ;; The following constants are defined in `reduce-mode.el':
-;; `reduce-identifier-regexp'
-;; `reduce-whitespace-regexp'
+;; `reduce--identifier-regexp'
+;; `reduce--whitespace-regexp'
 ;; `reduce--proc-kwd-regexp'
 
 (eval-when-compile (require 'reduce-mode))
@@ -158,14 +158,14 @@ delimiters.")
     ;; procedure name arg ;
     ;; procedure name ( arg1 , arg2 , ... ) ;
     (,(concat reduce--proc-kwd-regexp
-              reduce-whitespace-regexp "+"
-              "\\(" reduce-identifier-regexp "\\)"
-              reduce-whitespace-regexp "*" "\(?")
+              reduce--whitespace-regexp "+"
+              "\\(" reduce--identifier-regexp "\\)"
+              reduce--whitespace-regexp "*" "\(?")
      (1 'font-lock-function-name-face)
      ;; Highlight arguments:
-     (,(concat "\\=" reduce-whitespace-regexp "*"
-               "\\(" reduce-identifier-regexp "\\)"
-               reduce-whitespace-regexp "*" "[,\)]?")
+     (,(concat "\\=" reduce--whitespace-regexp "*"
+               "\\(" reduce--identifier-regexp "\\)"
+               reduce--whitespace-regexp "*" "[,\)]?")
       nil nil
       (1 'font-lock-variable-name-face)))
 
@@ -180,23 +180,23 @@ symbolic\\|lisp\\|inline\\|s?macro\\)\\_>"
     ;; Local variable type declarations, e.g.
     ;; scalar var1 , var2 , ... ;
     (,(concat "\\_<\\(?:scalar\\|integer\\|real\\)"
-              reduce-whitespace-regexp)
+              reduce--whitespace-regexp)
      ;; Highlight variables:
-     (,(concat "\\=" reduce-whitespace-regexp "*"
-               "\\(" reduce-identifier-regexp "\\)"
-               reduce-whitespace-regexp "*" "\\s.")
+     (,(concat "\\=" reduce--whitespace-regexp "*"
+               "\\(" reduce--identifier-regexp "\\)"
+               reduce--whitespace-regexp "*" "\\s.")
       ;; Pre-form -- return position of terminator to limit search:
       (save-excursion (re-search-forward "[\;$]")) nil
       (1 'font-lock-variable-name-face)))
 
     ;; Labels -- go to label; ... label :
     (,(concat "\\_<go\\(?:\\s-*to\\)?"
-              reduce-whitespace-regexp "+"
-              "\\(" reduce-identifier-regexp "\\)")
+              reduce--whitespace-regexp "+"
+              "\\(" reduce--identifier-regexp "\\)")
      1 'font-lock-constant-face)
-    (,(concat "\\(?:^\\|[\;$]\\)" reduce-whitespace-regexp "*"
-              "\\(" reduce-identifier-regexp "\\)"
-              reduce-whitespace-regexp "*" ":[^=]")
+    (,(concat "\\(?:^\\|[\;$]\\)" reduce--whitespace-regexp "*"
+              "\\(" reduce--identifier-regexp "\\)"
+              reduce--whitespace-regexp "*" ":[^=]")
      1 'font-lock-constant-face)
 
     ;; Operator declarations of the form ‘type op1, op2, ...’
@@ -210,9 +210,9 @@ symbolic\\|lisp\\|inline\\|s?macro\\)\\_>"
         limit))
      (1 'font-lock-type-face)
      ;; Highlight function names:
-     (,(concat "\\=" reduce-whitespace-regexp "*"
-               "\\(" reduce-identifier-regexp "\\)"
-               reduce-whitespace-regexp "*" "[,\;$]")
+     (,(concat "\\=" reduce--whitespace-regexp "*"
+               "\\(" reduce--identifier-regexp "\\)"
+               reduce--whitespace-regexp "*" "[,\;$]")
       ;; Pre-form -- return position of terminator to limit search:
       (save-excursion (re-search-forward "[\;$]")) nil
       (1 'font-lock-function-name-face)))
@@ -226,12 +226,12 @@ symbolic\\|lisp\\|inline\\|s?macro\\)\\_>"
         limit))
      (0 'font-lock-type-face)
      ;; Highlight array/matrix names:
-     (,(concat "\\=" reduce-whitespace-regexp "*"
-               "\\(" reduce-identifier-regexp "\\)"
+     (,(concat "\\=" reduce--whitespace-regexp "*"
+               "\\(" reduce--identifier-regexp "\\)"
                ;; Optional bounds with optional ():
-               reduce-whitespace-regexp "*"
+               reduce--whitespace-regexp "*"
                "\\(?:\\(?:(.*?)\\)\\|\\w*\\)"
-               reduce-whitespace-regexp "*" "[,\;$]")
+               reduce--whitespace-regexp "*" "[,\;$]")
       ;; Pre-form -- return position of terminator to limit search:
       (save-excursion (re-search-forward "[\;$]"))
       nil (1 'font-lock-function-name-face)))
@@ -273,16 +273,16 @@ constants (e.g. “pi”).")
 (defconst reduce-font-lock--preprocessor-rules
   `((,(concat
        "^\\(#define\\_>\\)"
-       reduce-whitespace-regexp "+"
-       "\\(" reduce-identifier-regexp "\\)"
-       reduce-whitespace-regexp "+"
-       "\\(" reduce-identifier-regexp "\\)")
+       reduce--whitespace-regexp "+"
+       "\\(" reduce--identifier-regexp "\\)"
+       reduce--whitespace-regexp "+"
+       "\\(" reduce--identifier-regexp "\\)")
      (1 'font-lock-preprocessor-face)
      (2 'font-lock-variable-name-face)
      (3 'font-lock-variable-name-face))
 
     (,(concat "^\\(#\\(?:el\\)?if\\_>\\)"
-              reduce-whitespace-regexp "+" "\\(.*\\)")
+              reduce--whitespace-regexp "+" "\\(.*\\)")
      (1 'font-lock-preprocessor-face)
      (2 'default))
 
@@ -295,8 +295,8 @@ constants (e.g. “pi”).")
   `("\\_<procedure\\_>"
     ;; anchored-highlighter to handle the rest of the statement:
     ,(concat "[^!]:"
-             reduce-whitespace-regexp "*"
-             "\\(" reduce-identifier-regexp "\\)")
+             reduce--whitespace-regexp "*"
+             "\\(" reduce--identifier-regexp "\\)")
     nil nil
     (1 'font-lock-type-face t))
   "Rule to highlight types of procedure arguments and return values.")
@@ -304,23 +304,23 @@ constants (e.g. “pi”).")
 (defconst reduce-font-lock--assert-declare/struct-rules
   `((,(concat
        "\\(declare\\)"
-       reduce-whitespace-regexp "+"
-       "\\(" reduce-identifier-regexp "\\)"
-       reduce-whitespace-regexp "*" ":")
+       reduce--whitespace-regexp "+"
+       "\\(" reduce--identifier-regexp "\\)"
+       reduce--whitespace-regexp "*" ":")
      (1 'font-lock-keyword-face)
      (2 'font-lock-function-name-face)
      ;; anchored-highlighter to handle the rest of the statement:
-     (,reduce-identifier-regexp nil nil (0 'font-lock-type-face)))
+     (,reduce--identifier-regexp nil nil (0 'font-lock-type-face)))
     (,(concat
        "\\(struct\\)"
-       reduce-whitespace-regexp "+"
-       "\\(" reduce-identifier-regexp "\\)"
+       reduce--whitespace-regexp "+"
+       "\\(" reduce--identifier-regexp "\\)"
        ;; optionally followed by...
-       "\\(?:" reduce-whitespace-regexp "+"
+       "\\(?:" reduce--whitespace-regexp "+"
        "\\(\\(?:checked\\|asserted\\)"
-       reduce-whitespace-regexp "+"
-       "by\\)" reduce-whitespace-regexp "+"
-       "\\(" reduce-identifier-regexp "\\)\\)?")
+       reduce--whitespace-regexp "+"
+       "by\\)" reduce--whitespace-regexp "+"
+       "\\(" reduce--identifier-regexp "\\)\\)?")
      (1 'font-lock-keyword-face)
      (2 'font-lock-type-face)
      (3 'font-lock-keyword-face t t)           ; need not match
@@ -334,16 +334,16 @@ constants (e.g. “pi”).")
     ;; Fluid and global type declarations, which involve special cases
     ;; of quoted lists:
     (,(concat "\\_<\\(fluid\\|global\\)\\_>"
-              reduce-whitespace-regexp "*" "'\(")
+              reduce--whitespace-regexp "*" "'\(")
      (1 'font-lock-type-face)
-     (,(concat "\\=" reduce-whitespace-regexp "*"
-               "\\(" reduce-identifier-regexp "\\)")
+     (,(concat "\\=" reduce--whitespace-regexp "*"
+               "\\(" reduce--identifier-regexp "\\)")
       ;; Pre-form -- return position of terminator to limit search:
       (save-excursion (re-search-forward "\)\\s-*[\;$]")) nil
       (1 'font-lock-variable-name-face)))
 
     ;; Quoted identifiers:
-    (,(concat "\\(?:^\\|[^!]\\)'\\(" reduce-identifier-regexp "\\)")
+    (,(concat "\\(?:^\\|[^!]\\)'\\(" reduce--identifier-regexp "\\)")
      (1 'font-lock-constant-face))
 
     (;; Quoted lists (arbitrarily nested and multi-line):
@@ -362,8 +362,8 @@ constants (e.g. “pi”).")
 
     ;; Module keyword and module name:
     (,(concat "\\(?:^\\|[^']\\)\\_<\\(module\\)"
-              reduce-whitespace-regexp "+"
-              "\\(" reduce-identifier-regexp "\\)")
+              reduce--whitespace-regexp "+"
+              "\\(" reduce--identifier-regexp "\\)")
      (1 'font-lock-keyword-face)
      (2 'font-lock-constant-face))
 
@@ -394,10 +394,10 @@ get\\|put\\|deflist\\|flag\\|remprop\\|remflag\
     ;; lambda arg ;
     ;; lambda ( arg1 , arg2 , ... ) ;
     (,(concat "\\_<lambda\\_>"
-              reduce-whitespace-regexp "*" "\(?")
-     (,(concat "\\=" reduce-whitespace-regexp "*"
-               "\\(" reduce-identifier-regexp "\\)"
-               reduce-whitespace-regexp "*" "[,\)]?")
+              reduce--whitespace-regexp "*" "\(?")
+     (,(concat "\\=" reduce--whitespace-regexp "*"
+               "\\(" reduce--identifier-regexp "\\)"
+               reduce--whitespace-regexp "*" "[,\)]?")
       nil nil
       (1 'font-lock-variable-name-face))))
   "List of “symbolic” REDUCE fontification rules.

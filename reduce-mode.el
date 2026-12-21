@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-20 18:13:05 franc>
+;; Time-stamp: <2026-12-21 15:56:58 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15.1
 ;; Package-Requires: (cl-lib)
@@ -66,7 +66,7 @@
 
 ;; The following constants are also used in `reduce-font-lock.el'.
 
-(defconst reduce-identifier-regexp
+(defconst reduce--identifier-regexp
   "\\(?:[[:alpha:]]\\|!.\\)\
 \\(?:\\w\\|\\s_\\|!.\\)*"
   ;; Digits have word syntax and identifier cannot begin with a digit.
@@ -79,7 +79,7 @@ identifier.  Special characters may be used in identifiers too,
 even as the first character, but each must be preceded by an
 exclamation mark in input.")
 
-(defconst reduce-whitespace-regexp
+(defconst reduce--whitespace-regexp
   "\\(?:\\s-\\|\n\\|%.*?\n\\|/\\*.*?\\*/\\)"
   "Regexp that matches a white space or comment.
 Precisely, a single white space (including newline), or a single
@@ -431,8 +431,6 @@ IDE.  If the value is non-nil then load REDUCE Run mode after
      :help "Kill the current procedure"]
     "--"
     ("Find / Tag"
-     ;; ["Add “Index” Menu" (reduce--imenu-add-menubar-index t)
-     ;; The line above leads to a mangled reduce-mode-map!
      ["Add Index Menu" (reduce--imenu-add-menubar-index t)
       :visible (not reduce--imenu-added)
       :help "Show an imenu of procedures, operators and variables"]
@@ -984,7 +982,7 @@ header onto subsequent lines, in which case return
 
 (defconst reduce--label-or-end-regexp
   ;; "[^:\n]+:[^=]\\|\\_<end\\_>"
-  (concat reduce-identifier-regexp reduce-whitespace-regexp "*"
+  (concat reduce--identifier-regexp reduce--whitespace-regexp "*"
           ":[^=]\\|\\_<end\\_>")
   "Regexp that matches a label or end token.")
 
@@ -2306,8 +2304,8 @@ time."
 (defconst reduce--show-proc-regexp
   (concat reduce--proc-type-regexp "*"
           reduce--proc-kwd-regexp
-          reduce-whitespace-regexp
-          "+\\(" reduce-identifier-regexp "\\)")
+          reduce--whitespace-regexp
+          "+\\(" reduce--identifier-regexp "\\)")
   "Regexp to match a procedure header including the identifier.
 It matches optional procedural types followed by white space (but
 not comments) followed by “procedure”, “matrixproc” or “listproc”
@@ -2427,13 +2425,13 @@ A nested sub-alist element looks like this:
 
 It creates the submenu MENU-TITLE specified by SUB-ALIST."
   (let ((case-fold-search t)
-        (proc-regex (concat "\\=" reduce-whitespace-regexp
-                            "+\\(" reduce-identifier-regexp "\\)"))
-        (ops-vars-regex (concat "\\(" reduce-identifier-regexp "\\)\\|[\;$]"))
+        (proc-regex (concat "\\=" reduce--whitespace-regexp
+                            "+\\(" reduce--identifier-regexp "\\)"))
+        (ops-vars-regex (concat "\\(" reduce--identifier-regexp "\\)\\|[\;$]"))
         alist ops-alist vars-alist)
     (while (reduce--re-search-forward
-            (concat reduce--proc-kwd-regexp "\\|"
-                    "\\_<\\(?:\\(operator\\|global\\|fluid\\)\\_>"))
+            (concat "\\(" reduce--proc-kwd-regexp "\\)\\|\
+\\_<\\(?:\\(operator\\)\\|global\\|fluid\\)\\_>"))
       (cond ((match-beginning 1)        ; procedure found
              (when (re-search-forward proc-regex nil t)
                (setq alist

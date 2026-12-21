@@ -131,14 +131,14 @@ procedure p(n,x);
       /(for i:=1:n product i);
 
 listproc normalize v;
-begin scalar n := sqrt for each vi in v sum vi^2;
-   return for each vi in v collect vi/n
-end;
+   begin scalar n := sqrt for each vi in v sum vi^2;
+      return for each vi in v collect vi/n
+   end;
 
 matrixproc SkewSym1 (w);
-mat((0, -w(3,1), w(2,1)),
-   (w(3,1), 0, -w(1,1)),
-   (-w(2,1), w(1,1), 0));
+   mat((0, -w(3,1), w(2,1)),
+      (w(3,1), 0, -w(1,1)),
+      (-w(2,1), w(1,1), 0));
 
 %%% Recommended end-of-file marker...
 
