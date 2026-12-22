@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-21 17:07:53 franc>
+;; Time-stamp: <2026-12-22 17:30:15 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15.1
 ;; Package-Requires: (cl-lib)
@@ -224,21 +224,18 @@ This relates to repeated use of ‘reduce-forward-statement’ or
   :link '(custom-manual "(reduce-ide)Statements")
   :group 'reduce-interface)
 
-;; (defcustom reduce-tags-table nil
-;;   "If non-nil REDUCE mode automatically applies `visit-tags-table' locally.
-;; The value should be a directory or file name, or nil.
-;; A directory name means the file TAGS in that directory."
-;;   ;; Offer value of "reduce-root-dir-file-name/packages"?  If so,
-;;   ;; should perhaps move reduce-root-dir-file-name into this file!
-;;   :package-version '(reduce-ide . "1.15")
-;;   :type '(choice directory
-;;                  (file :must-match t)
-;;                  (const :tag "Do nothing" nil))
-;;   :group 'reduce-interface)
-
-;; USE THIS INSTEAD OF ABOVE:
-;; If you enable the ‘etags-regen-mode’ global minor mode, it will
-;; automatically find and visit the tags table file when needed.
+(defcustom reduce-tags-table nil
+  "If non-nil REDUCE mode automatically applies `visit-tags-table' locally.
+The value should be a directory or file name, or nil.
+A directory name means the file TAGS in that directory.
+Directory and file names can be completed with `C-M-i'."
+  ;; Offer value of "reduce-root-dir-file-name/packages"?  If so,
+  ;; should perhaps move reduce-root-dir-file-name into this file!
+  :package-version '(reduce-ide . "1.15.1")
+  :type '(choice (directory)
+                 (file :must-match t)
+                 (const :tag "Do nothing" nil))
+  :group 'reduce-interface)
 
 ;; Formatting:
 
@@ -603,7 +600,7 @@ also affects this mode.  Entry to this mode runs the hooks on
        (reduce-show-delim-mode))
   (when reduce-show-proc-mode-on (reduce-show-proc-mode))
   (when reduce-auto-indent-mode-on (reduce-auto-indent-mode))
-  ;; (when reduce-tags-table (visit-tags-table reduce-tags-table t))
+  (when reduce-tags-table (visit-tags-table reduce-tags-table t))
   ;; This seems to be obsolete in Emacs 26!
   ;; Experimental support for outline minor mode (cf. lisp-mode.el)
   ;; ‘outline-regexp’ must match ‘heading’ from beginning of line;

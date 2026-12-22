@@ -41,7 +41,6 @@ Optional:
 
 ## To Do ##
 
-* Better support for TAGS files.
 * Better completion; maybe use TAGS for the REDUCE source?
 * Check relation between standard and REDUCE mode key bindings.
 * Check switch-to-reduce and related commands.
@@ -54,8 +53,9 @@ Optional:
 
 * Fix support for `on demo` in an input file.
 * **EXPERIMENTAL:** Use the reserved identifiers listed in Appendix A of the REDUCE manual for completion, in addition to `reduce-completion-list`.
-* Make more relevant REDUCE mode key bindings, e.g. reduce-eval-last-statement, available in Run mode, for use on echoed file input.
-* Support the keywords listproc and matrixproc like procedure.
+* Make more relevant REDUCE mode key bindings, e.g. `reduce-eval-last-statement`, available in Run mode, for use on echoed file input.
+* Support the keywords `listproc` and `matrixproc` like `procedure`.
+* Better support for TAGS files: new option `reduce-tags-table` to specify the location of a TAGS file to visit automatically when REDUCE mode loads.  (But maybe this should happen only when needed.)
 
 <!-- Local Variables: -->
 <!-- fill-column: 1000 -->
