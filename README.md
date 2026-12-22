@@ -41,7 +41,6 @@ Optional:
 
 ## To Do ##
 
-* Better support for common key bindings.
 * Better support for TAGS files.
 * Better completion; maybe use TAGS for the REDUCE source?
 * Check relation between standard and REDUCE mode key bindings.

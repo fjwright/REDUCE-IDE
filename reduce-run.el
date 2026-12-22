@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1998
-;; Time-stamp: <2026-12-19 17:35:05 franc>
+;; Time-stamp: <2026-12-22 15:36:53 franc>
 ;; Keywords: languages, processes
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 
@@ -272,23 +272,15 @@ mode such as keybindings, or load extensions."
     ["Compile File…" reduce-compile-file
      :help "Compile selected REDUCE source file to selected FASL file"]
     "--")
-  "List of menu items common to REDUCE mode and REDUCE Run mode.")
+  "List of menu items common to REDUCE Edit and Run modes.")
 
 ;; The key sequences C-c followed by a control character or digit are
 ;; reserved for major modes, but do not bind C-c C-g (cancel) or C-c
 ;; C-h (help).  Also, avoid binding C-c C-c, C-c C-d, C-c C-z and C-c
 ;; C-\, which are bound by Comint mode.
 
-(defvar-keymap reduce-run-mode-map
-  :doc "Keymap for REDUCE Run mode."
-  "<return>" #'reduce-run-send-input    ; can be bound separately on
-  "RET" #'reduce-run-send-input         ; some systems
-  "S-<return>" #'comint-send-input
-  "S-RET" #'comint-send-input
-  "C-<return>" #'newline
-  "C-RET" #'newline
-  "C-c C-M-l" #'reduce-load-package
-  ;; Commands also available in REDUCE mode:
+(defvar-keymap reduce-common-run-map
+  :doc "Keymap common to REDUCE Edit and Run modes"
   "C-x C-e" #'reduce-eval-last-statement ; Emacs convention
   "C-c C-M-e" #'reduce-eval-line
   "C-M-x" #'reduce-eval-proc            ; Emacs convention
@@ -297,7 +289,18 @@ mode such as keybindings, or load extensions."
   "M-R" #'run-reduce
   "C-c C-M-f" #'reduce-run-file
   "C-c C-f" #'reduce-input-file
-  "C-c C-M-c" #'reduce-compile-file
+  "C-c C-M-c" #'reduce-compile-file)
+
+(defvar-keymap reduce-run-mode-map
+  :parent (make-composed-keymap reduce-common-run-map comint-mode-map)
+  :doc "Keymap for REDUCE Run mode."
+  "<return>" #'reduce-run-send-input    ; can be bound separately on
+  "RET" #'reduce-run-send-input         ; some systems
+  "S-<return>" #'comint-send-input
+  "S-RET" #'comint-send-input
+  "C-<return>" #'newline
+  "C-RET" #'newline
+  "C-c C-M-l" #'reduce-load-package
   :menu
   `("REDUCE"
     ["Run REDUCE" run-reduce
@@ -315,17 +318,8 @@ mode such as keybindings, or load extensions."
 ;; These commands augment REDUCE mode, so you can process REDUCE code
 ;; in file editing buffers:
 (define-keymap :keymap reduce-mode-map
-  "C-c C-M-b" #'reduce-run-buffer
-  ;; Commands also available in REDUCE Run mode:
-  "C-x C-e" #'reduce-eval-last-statement ; Emacs convention
-  "C-c C-M-e" #'reduce-eval-line
-  "C-M-x" #'reduce-eval-proc            ; Emacs convention
-  "C-c C-r" #'reduce-eval-region
-  "C-c C-z" #'switch-to-reduce
-  "M-R" #'run-reduce
-  "C-c C-M-f" #'reduce-run-file
-  "C-c C-f" #'reduce-input-file
-  "C-c C-M-c" #'reduce-compile-file)
+  :parent reduce-common-run-map
+  "C-c C-M-b" #'reduce-run-buffer)
 
 (easy-menu-define                       ; (symbol maps doc menu)
   reduce-mode--run-menu
