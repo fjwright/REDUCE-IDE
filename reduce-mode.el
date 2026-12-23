@@ -4,7 +4,7 @@
 
 ;; Author: Francis J. Wright <https://sites.google.com/site/fjwcentaur>
 ;; Created: late 1992
-;; Time-stamp: <2026-12-22 17:30:15 franc>
+;; Time-stamp: <2026-12-23 17:28:30 franc>
 ;; Homepage: https://reduce-algebra.sourceforge.io/reduce-ide/
 ;; Package-Version: 1.15.1
 ;; Package-Requires: (cl-lib)
@@ -149,60 +149,34 @@ default it turns on ‘abbrev-mode’ and ‘reduce-word-mode’ (defined in the
  "use `reduce-completion-list' instead." "REDUCE IDE 1.15")
 
 (defcustom reduce-completion-list
-  '("algebraic"
-    "algebraic procedure"
-    "begin"
+  '("algebraic procedure"
     "begin end"
     "begin scalar\nend"
-    "clearrules"
     "collect"
-    "comment"
+    "else"
     "endmodule"
     "factorize("
-    "first"
     "for all"
     "for each"
-    "freeof"
     "gensym()"
     "if then"
-    "then"
-    "then else"
-    "impart"
-    "infinity"
+    "if then else"
     "integer"
-    "length"
-    "linear"
-    "load_package"
-    "member"
     "module"
-    "operator"
-    "order"
-    "procedure"
-    "product"
     "quotient("
     "remainder("
-    "repart"
-    "repeat"
     "repeat until"
     "resultant("
-    "return"
-    "reverse"
-    "scalar"
-    "second"
     "smember("
     "such that"
-    "symbolic"
     "symbolic operator"
     "symbolic procedure"
-    "third"
-    "until"
-    "where"
-    "while"
+    "then else"
     "while do"
-    "with"
-    "write"
     "<< >>")
-  "List of REDUCE completion strings."
+  "List of additional REDUCE completion strings.
+Used to supplement the reserved identifiers listed in Appendix A of the
+REDUCE manual."
   :package-version '(reduce-ide . "1.15")
   :type '(repeat string)
   :link '(custom-manual "(reduce-ide)Completion")
